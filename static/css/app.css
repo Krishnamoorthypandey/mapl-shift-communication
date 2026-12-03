@@ -150,25 +150,26 @@ small{font-size:13px;font-weight:600;color:var(--muted)}
 .k-sub{font-size:13px;font-weight:600;color:var(--muted);margin-top:3px}
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .hero p{margin:0}
-.toolbar{display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
-.toolbar input{max-width:380px}
-.secttl{font-size:21px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:0}
-.secttl::before{content:'';width:5px;height:20px;background:var(--red);border-radius:var(--r)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
-/* tile = one workcenter; top strip black = updated this shift, red = not yet */
-.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:var(--s1);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;font-weight:400}
-.tile::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--silver)}
-.tile:hover{transform:translateY(-3px);box-shadow:var(--s2);border-color:var(--silver)}
-.tile.ok::before{background:var(--ink)} .tile.pending::before{background:var(--red)}
-.tile{min-height:132px}
-/* corner arrow drawn with CSS (no icon file, no font symbol) */
-.tile .go{position:absolute;right:18px;bottom:18px;width:13px;height:13px;border-top:2.5px solid var(--red);border-right:2.5px solid var(--red)}
-.tile .go::before{content:'';position:absolute;right:-1px;top:-1.5px;width:17px;height:2.5px;background:var(--red);transform-origin:right center;transform:rotate(-45deg)}
-.tile:hover .go{transform:translate(2px,-2px)}
-.tcode{display:inline-block;background:var(--black);color:#fff;font-weight:700;font-size:13.5px;letter-spacing:1px;padding:2px 9px;border-radius:var(--r);border-left:3px solid var(--red)}
-.tname{font-weight:700;font-size:21px;line-height:1.15;margin:2px 0;color:var(--ink)}
-.tstat{margin-top:12px;font-size:14px;font-weight:700;position:relative;z-index:1;padding-right:30px}
-.tile.ok .tstat{color:var(--ink)} .tile.pending .tstat{color:var(--red)}
+/* workcenter search-and-select box */
+.picker{padding:0 22px 18px;border-top:4px solid var(--red);margin-bottom:20px}
+.picker h3{margin:0 -22px 16px;padding:12px 22px;background:var(--black);color:#fff;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+.pk-row{display:flex;gap:10px}
+.pk-box{position:relative;flex:1}
+.pk-box input{font-size:17px;font-weight:600;padding:14px 16px 14px 46px;border:2px solid var(--ink);
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23DD052B' stroke-width='2.4'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center}
+.pk-box input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(221,5,43,.12)}
+#wcOpen{padding:0 34px;font-size:16px}
+.pk-list{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:2px solid var(--red);border-top:0;max-height:360px;overflow:auto;box-shadow:var(--s3)}
+.pk-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
+.pk-item:last-child{border-bottom:0}
+.pk-item.on,.pk-item:hover{background:var(--red-lt)}
+.pk-name{font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px}
+.pk-name b{background:var(--black);color:#fff;font-size:13px;letter-spacing:1px;padding:2px 8px;border-left:3px solid var(--red);white-space:nowrap;flex-shrink:0}
+.pk-st{font-size:13.5px;font-weight:700;white-space:nowrap}
+.pk-st.ok{color:var(--ink)} .pk-st.no{color:var(--red)}
+.pk-empty{padding:14px;color:var(--muted);font-weight:700}
+.pk-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:14.5px;font-weight:700;color:var(--text2)}
+@media(max-width:600px){.pk-row{flex-direction:column}#wcOpen{padding:12px}}
 
 /* ---------- 7. WORKCENTER SCREEN: entry form + feed with read ticks ---------- */
 .crumb{margin-bottom:10px}
@@ -370,6 +371,38 @@ body.intro-on{overflow:hidden}
 @media(max-width:900px){.cols,.cols2{grid-template-columns:1fr}}
 @media(max-width:760px){.topstrip span+span,.hdr-r::before,.bsep,.btitle small{display:none}.brand .logo{height:32px}.btitle{font-size:18px}
   .b-right{display:none}.banner{padding:22px 20px}.b-title{font-size:30px}}
+
+/* phones: compact header and footer so the working area stays visible */
+@media(max-width:600px){
+  .brandbar{padding:8px 14px;gap:10px}
+  .brand .logo{height:28px}
+  .btitle{display:none}
+  .hdr-r{flex-shrink:0}
+  .clock{padding:4px 10px}
+  .clock #clkDate{display:none}
+  .clock b{font-size:19px;margin-left:0}
+  .shiftb{font-size:11.5px}
+  .topstrip{font-size:12px;padding:4px 14px}
+  footer.qams{padding:6px 14px;font-size:12px;gap:6px}
+  footer.qams .ctl,footer.qams #fTitle,footer.qams .sep:last-of-type{display:none}
+  footer.qams .btn{padding:3px 8px;font-size:12px}
+  body{padding-bottom:84px}
+  main{padding:16px 14px}
+  footer.qams .sep{display:none}
+  footer.qams .q b{margin-right:12px}
+  .banner{padding:18px 18px 22px}
+  .banner::before,.banner::after{display:none}
+  .b-title{font-size:28px}
+  .b-desc{font-size:14.5px}
+  .b-now{flex-wrap:wrap;font-size:14px}
+  .krow{grid-template-columns:1fr 1fr;gap:10px}
+  .kc{padding:10px 12px}
+  .k-lbl{font-size:13px}
+  .k-val{font-size:30px}
+  .picker{padding:0 14px 14px}
+  .picker h3{margin:0 -14px 14px;padding:11px 14px}
+  .pk-foot{font-size:13.5px}
+}
 
 /* ---------- 12. PRINT / SAVE AS PDF (A4 landscape, QAMS footer on every page) ---------- */
 @media print{

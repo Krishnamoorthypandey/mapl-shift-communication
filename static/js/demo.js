@@ -8,8 +8,9 @@
    - Switches on ONLY on *.github.io, on file:// or with "?demo" in the address.
      On the real plant server this file does nothing at all.
    - Answers the same /api/... requests as server.py, but inside the browser.
-     Sample data is kept in this browser's localStorage, so every viewer has
-     a private copy; "Reset demo" in the top strip restores the sample data.
+     The demo starts EMPTY (only the 16 workcenters and shift timings). Every
+     entry typed is kept in this browser's localStorage, so each viewer has a
+     private copy; "Clear demo" in the top strip wipes it back to empty.
    - Network allow-list, PIN lock-out, tamper check and backups exist only on
      the real server; the demo shows them as information.
    ============================================================================= */
@@ -18,7 +19,8 @@
   const ACTIVE = location.hostname.endsWith('github.io') || location.protocol === 'file:' || /[?&]demo\b/.test(location.search);
   if (!ACTIVE) return;
 
-  const KEY = 'mapl_demo_v1';
+  const KEY = 'mapl_demo_v2';
+  try { localStorage.removeItem('mapl_demo_v1'); } catch (e) { /* old sample-data copy */ }
   const DEMO_PIN = 'demo';
   let DB = null;
 
@@ -59,7 +61,7 @@
   const nextId = k => (DB.seq[k] = (DB.seq[k] || 0) + 1);
   function audit(action, details, emp_id = '') { DB.audit.unshift({ id: nextId('audit'), ts: ts(), action, emp_id, details, ip: 'demo browser' }); DB.audit.length = Math.min(DB.audit.length, 500); }
 
-  /* ---------- sample data (current and previous shift, so the screens look alive) ---------- */
+  /* ---------- starting data: workcenters and shift timings only, no entries ---------- */
   function seed() {
     const now = new Date();
     DB = {
@@ -77,33 +79,12 @@
         ['Forming Inspection', 'Quality'], ['NDT Inspection', 'Quality'], ['Assembly Inspection', 'Quality'], ['Stores', 'Logistics'],
         ['RM Stores', 'Logistics - Raw Material']]
         .map(([name, area], i) => ({ id: i + 1, code: 'WC-' + pad(i + 1), name, area, active: 1, sort: i + 1, created_at: ts(now) })),
-      users: [['E1001', 'Ravi Kumar', 'Shift Supervisor', 'Production'], ['E1002', 'Anil S', 'Operator', 'Forming'],
-        ['E2050', 'Suresh Babu', 'Operator', 'Fabrication'], ['E3001', 'Priya N', 'Quality Inspector', 'Quality']]
-        .map(([emp_id, name, designation, dept]) => ({ emp_id, name, designation, dept, active: 1, created_at: ts(now) })),
+      users: [],
       revisions: [{ id: 1, doc_no: 'MAPL/QA/F/XXX', rev_no: '00', rev_date: ymd(now), description: 'Initial issue - Digital Shift Communication System (replaces paper format)',
         reason: 'New system', changed_by: '', approved_by: '', created_at: ts(now) }]
     };
     DB.seq.wc = DB.wcs.length;
-    const [cur, prev] = recentSlots(2);
-    const at = (slot, minutesIn) => { const t = new Date(Math.min(Date.now() - 60000, slotStart(slot[0], slot[1]).getTime() + minutesIn * 60000)); return ts(t); };
-    const add = (slot, wcId, empId, category, priority, text, minutesIn, extra = {}) => {
-      const wc = DB.wcs[wcId - 1], u = DB.users.find(x => x.emp_id === empId), id = nextId('comm');
-      DB.comms.push(Object.assign({ id, shift_date: slot[0], shift: slot[1], wc_id: wc.id, wc_code: wc.code, wc_name: wc.name, category, priority, text,
-        action_by: '', target_date: '', status: 'Open', emp_id: u.emp_id, emp_name: u.name, created_at: at(slot, minutesIn), void: 0, void_reason: '' }, extra));
-      return id;
-    };
-    const tick = (id, empId, minutesIn, slot) => { const u = DB.users.find(x => x.emp_id === empId); DB.acks.push({ id: nextId('ack'), comm_id: id, emp_id: u.emp_id, emp_name: u.name, acked_at: at(slot, minutesIn) }); };
-    let id = add(prev, 1, 'E1001', 'Production Plan vs Actual', 'Medium', 'Router R-1 completed 140 blanks against a plan of 150 - balance 10 carried to next shift.', 60);
-    tick(id, 'E1002', 70, prev); tick(id, 'E2050', 75, prev);
-    add(prev, 9, 'E1001', 'Material / Kitting', 'Medium', 'Fastener kit for assembly AS-114 short by 20 pcs - stores informed.', 90);
-    id = add(cur, 3, 'E1001', 'Safety (EHS)', 'High', 'Press brake PB-2 light curtain faulty - machine locked out, maintenance informed. Use PB-1 only.', 20,
-      { action_by: 'Maintenance', target_date: ymd(addDays(now, 1)) });
-    tick(id, 'E1002', 25, cur);
-    add(cur, 3, 'E1001', 'Handover - Pending Work', 'Medium', '12 brackets pending second bend - complete before forming inspection.', 30);
-    add(cur, 6, 'E1001', 'Machine / Maintenance', 'Low', 'Furnace F-1 survey done, back in service.', 35);
-    id = add(cur, 13, 'E3001', 'Quality / Non-Conformance', 'High', 'Penetrant line: replace developer before next batch - lot record updated.', 40);
-    tick(id, 'E2050', 45, cur);
-    audit('SYSTEM_INIT', 'Demo data loaded with the 16 MAPL workcenters');
+    audit('SYSTEM_INIT', 'Demo started with the 16 MAPL workcenters - no entries yet');
     save();
   }
 
@@ -337,8 +318,12 @@
   /* top strip: show that this is the demo, the demo PIN, and a reset link */
   document.addEventListener('DOMContentLoaded', () => {
     const t = document.querySelector('.topstrip span:last-child');
-    if (t) t.innerHTML = `DEMO - sample data in this browser only &middot; Admin PIN: <b>${DEMO_PIN}</b> &middot; <a href="#" id="demoReset">Reset demo</a>`;
+    if (t) t.innerHTML = `DEMO - entries are saved in this browser only &middot; Admin PIN: <b>${DEMO_PIN}</b> &middot; <a href="#" id="demoReset">Clear demo</a>`;
     const r = document.getElementById('demoReset');
-    if (r) r.addEventListener('click', e => { e.preventDefault(); localStorage.removeItem(KEY); sessionStorage.removeItem('mapl_token'); location.hash = '#/'; location.reload(); });
+    if (r) r.addEventListener('click', e => {
+      e.preventDefault();
+      if (!confirm('Clear all demo entries and start empty?')) return;
+      localStorage.removeItem(KEY); sessionStorage.removeItem('mapl_token'); location.hash = '#/'; location.reload();
+    });
   });
 })();

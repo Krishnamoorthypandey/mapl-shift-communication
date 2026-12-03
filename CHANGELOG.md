@@ -5,7 +5,7 @@ All notable changes to this project. A change to the program files needs a DCR, 
 ## [1.1] – 2026-12-03
 ### Added
 - **Animated welcome screen:** an aircraft-structure blueprint draws itself (fuselage frames, wing ribs, spars, stringers) with a scan line and callouts. One click opens the dashboard; shown once per browser session; workcenter bookmarks skip it.
-- **Online demo mode** (GitHub Pages): the dashboard runs in the browser with sample data; the plant server is unaffected.
+- **Online demo mode** (GitHub Pages): the dashboard runs in the browser and starts empty, so entries can be made live during a demonstration; **Clear demo** wipes them. The plant server is unaffected.
 - **Security layer:** network allow-list, rate limiting, PBKDF2-hashed admin PIN (`--set-pin`), brute-force lock-out, IP-bound admin session tokens, CSRF protection, Content-Security-Policy and other security headers, request size and time limits, static file guard, optional HTTPS.
 - **File integrity (tamper) check** with `--seal`, plus a new **Admin → Security** tab showing alerts, protections and the security log.
 - `config.example.json`. The live `config.json` is now created automatically and kept out of Git.
@@ -16,7 +16,7 @@ All notable changes to this project. A change to the program files needs a DCR, 
 - Flat corporate style: square corners, plain-text labels (no badges or pills), sentence-case lead-in lines above uppercase headlines, text links with an arrow, workcenter tiles with a corner arrow.
 - Corporate look: black menu, banners, section headers and footer; white working areas; colours limited to red, black, grey and white (red = needs attention, black = done); light-red switch blocks (selected priority, active tab, current shift); honeycomb pattern and red diagonal accent.
 - The 16 MAPL workcenters are pre-loaded: Routing Cell, Laser Cutting Cell, Press Brake Cell, Hand Dressing Cell, Manual Deburring & Trimming, Heat Treatment Cell, Stretch Forming Center, Machine Shop, Assembly, Paint Booth, Flat Pattern Inspection, Forming Inspection, NDT Inspection, Assembly Inspection, Stores, RM Stores.
-- Workcenter tiles simplified: code, name, status of the current shift and a corner arrow.
+- Home screen: one "Open a workcenter" search-and-select box instead of a grid of tiles, with this shift's status per workcenter and an "Add new workcenter" link.
 - Shifts are named **Shift 1 (06:00–14:00), Shift 2 (14:00–22:00) and Shift 3 (22:00–06:00)**. Timings can be edited in Admin.
 - Clean official text interface: no emojis or icon symbols.
 - Font changed to **Calibri**. All small text is now bold and darker for readability on the shop floor.

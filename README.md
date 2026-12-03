@@ -4,8 +4,8 @@
 
 This app replaces the paper shift-communication register. It covers all three shifts and every workcenter. It runs as a web page on the **plant network only**: there is no internet, no cloud, and nothing to install on shop-floor PCs.
 
-**Live demo (sample data, runs in your browser):** https://krishnamoorthypandey.github.io/mapl-shift-communication/  
-Admin PIN in the demo: `demo`. Each visitor gets a private copy of the sample data; use **Reset demo** in the top strip to start again.
+**Live demo (starts empty, runs in your browser):** https://krishnamoorthypandey.github.io/mapl-shift-communication/  
+Admin PIN in the demo: `demo`. The demo opens with the 16 workcenters and no entries; whatever you type is saved only in your own browser. Use **Clear demo** in the top strip to wipe it and start empty again.
 
 ![Welcome screen](docs/screenshots/welcome.png)
 
@@ -17,7 +17,7 @@ Admin PIN in the demo: `demo`. Each visitor gets a private copy of the sample da
 
 | Need | How the system handles it |
 |---|---|
-| One board for all shifts and workcenters | The home screen shows a tile for every workcenter / machine. A tile is marked black when it has been updated this shift and red when it has not. |
+| One board for all shifts and workcenters | The home screen has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
 | Who is writing | The person types their **Employee ID** and the **name fills in automatically**. A new person adds themselves once, on the same screen. |
 | No back-dating | **Date, time and shift are automatic**, taken from the server clock. A night shift is recorded under the date on which it started. |
 | Proof that it was read | Every point has an **"I have read & understood" tick box**. Each reader ticks with their ID, and their name and time are stored. |

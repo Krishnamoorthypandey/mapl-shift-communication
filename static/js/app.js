@@ -7,7 +7,7 @@
    server only through the JSON API in server.py.
 
    SCREENS (hash routes)
-     #/                 Home: workcenter tiles + KPIs for the current shift
+     #/                 Home: KPIs for the current shift + workcenter search
      #/wc/<id|code>     Workcenter: write a communication, read & tick
      #/history?...      Search any past date / range, print, CSV
      #/status?date=     Daily compliance matrix (workcenter x shift)
@@ -193,7 +193,7 @@ async function render() {
   } catch (e) { app.innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
 }
 
-/* ---------- 8. HOME: banner, KPIs, workcenter tiles ---------- */
+/* ---------- 8. HOME: banner, KPIs, workcenter search-and-select ---------- */
 async function vHome(app) {
   syncClock(await api('/api/clock'));
   const st = await api('/api/status?date=' + CLK.shift_date), cur = CLK.shift;
@@ -205,21 +205,53 @@ async function vHome(app) {
   const kpi = (v, l, sub, c) => `<div class="kc ${c}"><div class="k-lbl">${l}</div><div class="k-val">${v}</div><div class="k-sub">${sub}</div></div>`;
   app.innerHTML = `<section class="banner"><div class="b-left"><div class="b-eye">${esc(BOOT.company)}, Bengaluru</div>
       <div class="b-title">Shift <span>Communication</span> Board</div>
-      <div class="b-desc">Click your workcenter / machine to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</div>
+      <div class="b-desc">Search or select your workcenter to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</div>
       <div class="b-now">Now: <b class="liveShift">${esc(shiftLbl(cur))}</b> · shift date <b class="liveSd">${fd(CLK.shift_date)}</b></div></div>
     <div class="b-right"><div class="b-big">SHIFT <span>${esc(cur)}</span></div><div class="b-yr">Current shift</div></div></section>
-   <div class="krow">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>
-   <div class="toolbar"><h3 class="secttl">Select Workcenter / Machine</h3><input id="wcSearch" placeholder="Search workcenter / machine…"></div>
-   <div class="grid" id="wcGrid">${wcs.map(w => tile(w, cur)).join('') || '<div class="card">No workcenters yet – add them in Admin.</div>'}</div>`;
-  // live filter of tiles while typing
-  $('#wcSearch').oninput = e => { const k = e.target.value.toLowerCase(); $$('.tile').forEach(t => t.classList.toggle('hidden', !t.dataset.k.includes(k))); };
+   <section class="card picker"><h3>Open a workcenter</h3>
+     <div class="pk-row"><div class="pk-box"><input id="wcFind" placeholder="Type name or code, e.g. Press Brake or WC-03" autocomplete="off" spellcheck="false">
+       <div class="pk-list hidden" id="wcList" role="listbox"></div></div>
+       <button class="btn primary" id="wcOpen" type="button">Open</button></div>
+     <div class="pk-foot"><span>${wcs.length - notUpd} of ${wcs.length} workcenters updated this shift &middot; <a href="#/status">View daily status</a></span>
+       <a class="lnk" href="#/admin/wc">Add new workcenter</a></div>
+   </section>
+   <div class="krow">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>`;
+  wcPicker(wcs, cur);
 }
-/** One workcenter tile: code, name, status of the current shift and a corner arrow. */
-function tile(w, cur) {
-  const s = w.shifts[cur] || {}, ok = s.points > 0;
-  return `<a class="tile ${ok ? 'ok' : 'pending'}" href="#/wc/${w.id}" data-k="${esc((w.code + ' ' + w.name + ' ' + w.area).toLowerCase())}">
-    <div class="tcode">${esc(w.code)}</div><div class="tname">${esc(w.name)}</div>
-    <div class="tstat">${ok ? `Updated · ${s.points} point${s.points > 1 ? 's' : ''} · ${s.acks || 0} read` : 'Not updated this shift'}</div><span class="go" aria-hidden="true"></span></a>`;
+
+/** Search-and-select box for workcenters (replaces a grid of tiles).
+    Tap / focus = full list; typing filters by code, name or area; arrow keys +
+    Enter or a tap opens the workcenter. Each row shows this shift's status. */
+function wcPicker(wcs, cur) {
+  const inp = $('#wcFind'), list = $('#wcList');
+  const items = wcs.map(w => ({ w, k: `${w.code} ${w.name} ${w.area || ''}`.toLowerCase(), ok: (w.shifts[cur] || {}).points > 0 }));
+  let shown = [], hi = -1;
+  const open = id => { location.hash = '#/wc/' + id; };
+  const mark = () => $$('.pk-item', list).forEach((el, n) => el.classList.toggle('on', n === hi));
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase();
+    shown = items.filter(i => !q || i.k.includes(q)); hi = shown.length ? 0 : -1;
+    list.innerHTML = shown.length
+      ? shown.map(i => `<div class="pk-item" role="option" data-id="${i.w.id}"><span class="pk-name"><b>${esc(i.w.code)}</b>${esc(i.w.name)}</span><span class="pk-st ${i.ok ? 'ok' : 'no'}">${i.ok ? 'Updated' : 'Not updated'}</span></div>`).join('')
+      : '<div class="pk-empty">No workcenter found. An admin can add it with "Add new workcenter".</div>';
+    list.classList.remove('hidden'); mark();
+  };
+  inp.addEventListener('focus', draw);
+  inp.addEventListener('input', draw);
+  inp.addEventListener('keydown', e => {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && shown.length) {
+      e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; mark();
+      $$('.pk-item', list)[hi].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); open(shown[hi].w.id); }
+    else if (e.key === 'Escape') list.classList.add('hidden');
+  });
+  // pointerdown (not click) so the choice registers before the box loses focus
+  list.addEventListener('pointerdown', e => { const it = e.target.closest('.pk-item'); if (it) { e.preventDefault(); open(it.dataset.id); } });
+  inp.addEventListener('blur', () => setTimeout(() => list.classList.add('hidden'), 150));
+  $('#wcOpen').onclick = () => {
+    if (inp.value.trim() && hi >= 0) open(shown[hi].w.id);
+    else { toast('Type or choose a workcenter from the list', 'warn'); inp.focus(); }
+  };
 }
 
 /* ---------- 9. WORKCENTER SCREEN ----------
