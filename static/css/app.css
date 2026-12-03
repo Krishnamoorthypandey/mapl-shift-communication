@@ -340,10 +340,21 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .vs-top{position:absolute;right:120px;bottom:14px;background:none;border:0;border-bottom:2px solid var(--ink);padding:2px 0;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink);cursor:pointer}
 .vs-top:hover{color:var(--red);border-color:var(--red)}
 
-/* section 1: welcome (aircraft-structure drawing draws itself when shown) */
-.in-glow{position:absolute;right:8%;top:8%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(221,5,43,.28),rgba(221,5,43,0) 65%);animation:pulse 6s ease-in-out infinite;pointer-events:none}
+/* section 1: welcome
+   - background: an isogrid lattice (the triangular rib pattern of aerospace and
+     defence structural panels) drifting endlessly, with a dark vignette
+   - right: radar with rotating sweep and blips; the aircraft draws itself as
+     one unit, then explodes into its parts with part names, reassembles and
+     repeats (11 s cycle). Each part group sets its own offset --tx / --ty. */
+.s-welcome{background:radial-gradient(1200px 700px at 75% 45%,#2a0b12 0%,#111113 55%,#0b0b0d 100%)}
+.s-welcome::before{content:'';position:absolute;top:-207.846px;left:-120px;right:0;bottom:0;pointer-events:none;will-change:transform;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3C/svg%3E") 0 0/120px 207.846px repeat;animation:lattice 40s linear infinite}
+@keyframes lattice{to{transform:translate(120px,207.846px)}}
+.s-welcome::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 68% 48%,rgba(11,11,13,0) 30%,rgba(11,11,13,.82) 100%)}
+.s-welcome .vs-in,.s-welcome .vs-cue{z-index:2}
+.in-glow{position:absolute;right:8%;top:8%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(221,5,43,.28),rgba(221,5,43,0) 65%);animation:pulse 6s ease-in-out infinite;pointer-events:none;z-index:1}
 @keyframes pulse{50%{transform:scale(1.12);opacity:.7}}
-.in-wrap{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px}
+.in-wrap{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:30px}
 .in-eye{color:var(--red-on-dark);font-size:18px;font-weight:700;margin-bottom:6px}
 .in-title{font-size:58px;line-height:1.02;font-weight:700;margin:0 0 18px;text-transform:uppercase;letter-spacing:1px;color:#fff}
 .in-title span{color:var(--red-on-dark)}
@@ -362,26 +373,48 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .in-alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s}
 .in-alt:hover{border-color:#fff;background:rgba(255,255,255,.06)}
 .in-right{display:flex;justify-content:center}
-.in-plane{width:100%;max-width:540px;height:auto;max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 100px);animation:float 7s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-12px)}}
-.in-plane .ring{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1}
-.in-plane .ring.dash{stroke:rgba(221,5,43,.45);stroke-dasharray:4 10;transform-origin:300px 300px;animation:spin 40s linear infinite}
+.in-plane{width:100%;max-width:620px;height:auto;max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 60px);overflow:visible}
+/* radar */
+.in-plane .ring{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+.in-plane .ring.faint{stroke:rgba(255,255,255,.08)}
+.in-plane .ring.dash{stroke:rgba(255,61,94,.45);stroke-dasharray:4 10;transform-origin:300px 300px;animation:spin 40s linear infinite}
+.in-plane .rx{stroke:rgba(255,255,255,.07);stroke-width:1;stroke-dasharray:3 7;fill:none}
+.in-plane .tick{stroke:rgba(255,255,255,.28);stroke-width:1.2;fill:none}
+.in-plane .brg{fill:rgba(255,255,255,.45);font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:2px}
+.in-plane .sweep{transform-origin:300px 300px;opacity:0}
+.in-plane .sw{fill:url(#swGrad)}
+.in-plane .swl{stroke:var(--red-on-dark);stroke-width:1.6;filter:drop-shadow(0 0 5px #ff3d5e)}
+.in-plane .blip{opacity:0}
+.in-plane .blip circle{fill:none;stroke:var(--red-on-dark);stroke-width:1.2}
+.in-plane .blip .bc{fill:var(--red-on-dark);stroke:none}
+.vs-sec.in .in-plane .sweep{opacity:1;animation:spin 5s linear infinite;transition:opacity .6s}
+.vs-sec.in .in-plane .blip{animation:blip 5s linear infinite;animation-delay:var(--a)}
+@keyframes blip{0%{opacity:1}55%{opacity:.12}100%{opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.in-plane .ln{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1}
+/* aircraft lines: drawn once as a single unit */
+.in-plane .ln{fill:none;stroke:#fff;stroke-opacity:.92;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;stroke-linejoin:round}
 .in-plane .ln.strong{stroke-width:2.2}
-.in-plane .ln.thin{stroke-width:.9;stroke-opacity:.45}
+.in-plane .ln.thin{stroke-width:.9;stroke-opacity:.5}
 .in-plane .ln.red{stroke:var(--red-on-dark);stroke-opacity:1;stroke-width:1.8}
+.vs-sec.in .in-plane .ln{animation:draw 1.5s ease forwards;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* explode -> hold with part names -> reassemble -> hold, every 11 s */
+.vs-sec.in .in-plane .xp{animation:explode 11s cubic-bezier(.65,0,.35,1) 3s infinite}
+@keyframes explode{0%,100%{transform:translate(0,0)}12%,68%{transform:translate(var(--tx),var(--ty))}80%{transform:translate(0,0)}}
 .in-plane .call{opacity:0}
 .in-plane .call circle{fill:var(--red-on-dark)}
-.in-plane .call path{stroke:var(--red-on-dark);stroke-width:1.2;fill:none}
-.in-plane .call text{fill:#fff;font-family:var(--fn);font-size:14px;font-weight:700;letter-spacing:2px}
-.in-plane .scan{fill:var(--red-on-dark);opacity:0;filter:drop-shadow(0 0 6px #ff3d5e)}
-.vs-sec.in .in-plane .ln{animation:draw 1.6s ease forwards;animation-delay:var(--d)}
-.vs-sec.in .in-plane .call{animation:fade .6s ease forwards;animation-delay:var(--d)}
-.vs-sec.in .in-plane .scan{animation:scan 3.4s linear infinite;animation-delay:3.2s}
-@keyframes draw{to{stroke-dashoffset:0}}
+.in-plane .call path{stroke:var(--red-on-dark);stroke-width:1.2;fill:none;stroke-dasharray:1;stroke-dashoffset:1}
+.in-plane .call text{fill:#fff;font-family:var(--fn);font-size:15px;font-weight:700;letter-spacing:1.5px}
+.vs-sec.in .in-plane .call{animation:callout 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
+.vs-sec.in .in-plane .call path{animation:lead 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
+@keyframes callout{0%,13%{opacity:0}16%,64%{opacity:1}68%,100%{opacity:0}}
+@keyframes lead{0%,13%{stroke-dashoffset:1}20%,64%{stroke-dashoffset:0}68%,100%{stroke-dashoffset:1}}
+.in-plane .hud text{font-family:var(--fn);font-weight:700;letter-spacing:2px}
+.in-plane .hud .h1{fill:var(--red-on-dark);font-size:15px}
+.in-plane .hud .h2{fill:rgba(255,255,255,.5);font-size:12px}
+.in-plane .hud{opacity:0}
+.vs-sec.in .in-plane .hud{animation:fade .8s ease 1.2s forwards}
 @keyframes fade{to{opacity:1}}
-@keyframes scan{0%{transform:translateY(40px);opacity:0}8%{opacity:.9}92%{opacity:.9}100%{transform:translateY(560px);opacity:0}}
 
 /* section 2: open a workcenter */
 .s-open .picker{margin:0}
@@ -440,7 +473,8 @@ body.vs-on main{max-width:none;margin:0;padding:0}
   .vs-in{padding:22px 44px 22px 20px}
   .vs-2col,.in-wrap{grid-template-columns:1fr;gap:16px}
   .in-right{order:-1}
-  .in-plane{max-height:28vh;max-height:28dvh}
+  .in-plane{max-height:30vh;max-height:30dvh}
+  .in-plane .call text{font-size:19px}
   .in-glow{width:320px;height:320px;right:10%;top:2%}
   .in-title{font-size:38px}
   .vs-h{font-size:34px}
@@ -465,7 +499,8 @@ body.vs-on main{max-width:none;margin:0;padding:0}
   .in-stats{margin-bottom:16px}.in-stats b{font-size:30px}.in-stats div{padding:0 16px}.in-stats span{font-size:12.5px}
   .in-go{padding:11px 14px;font-size:14.5px;gap:8px}.in-alt{padding:9px 12px;font-size:13.5px}
   .in-btns{gap:10px;flex-wrap:nowrap}
-  .in-plane{max-height:22vh;max-height:22dvh}
+  .in-plane{max-height:24vh;max-height:24dvh}
+  .in-plane .calls,.in-plane .hud,.in-plane .brg{display:none}
   .in-wrap{gap:10px}
   .vs-cue{bottom:6px}.vs-cue span{display:none}
   .vs-eye{font-size:13px}.vs-h{font-size:27px;margin-bottom:10px}.vs-p{font-size:14.5px;margin-bottom:12px}
@@ -514,7 +549,7 @@ body.intro-on{overflow:hidden}
 /* reduced motion: no logo reveal, sections appear without movement */
 @media(prefers-reduced-motion:reduce){.in-sting{display:none}
   .rv{opacity:1;transform:none;transition:none}.in-plane,.in-glow,.vs-cue i::after{animation:none!important}
-  .in-plane .ln{stroke-dashoffset:0;animation:none!important}.in-plane .call{opacity:1;animation:none!important}.ts-bar i{width:var(--w);transition:none}}
+  .in-plane .ln{stroke-dashoffset:0;animation:none!important}.in-plane .calls,.in-plane .sweep,.in-plane .blip{display:none}.in-plane .xp{animation:none!important}.s-welcome::before{animation:none}.ts-bar i{width:var(--w);transition:none}}
 @media print{.intro,.vs-dots{display:none!important}}
 
 /* ---------- 11. RESPONSIVE (tablets / small screens) ---------- */
