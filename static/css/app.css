@@ -51,7 +51,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:var(--fn);font-size:15px;line-height:1.5;color:var(--ink);
-  background:var(--bg) var(--hex) repeat fixed;padding-bottom:64px}
+  background:var(--bg) var(--lat-l) 0 0/120px 207.846px repeat fixed;padding-bottom:64px}
 a{color:var(--red);font-weight:700}
 button,input,select,textarea{font:inherit}
 b,strong{font-weight:700}
@@ -302,10 +302,21 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .vs-sec{position:relative;min-height:100%;display:flex;align-items:center;scroll-snap-align:start;scroll-snap-stop:always}
 .vs-in{position:relative;width:100%;max-width:1280px;margin:0 auto;padding:36px 120px 36px 48px}
 /* colour themes: dark and light sections alternate */
-.s-dark{background:var(--hexd),radial-gradient(1200px 700px at 75% 45%,#2a0b12 0%,#111113 55%,#0b0b0d 100%);color:var(--on-dark);overflow:hidden}
-.s-light{background:#F2F2F3 var(--hex2)}
-.s-black{background:var(--hexd),var(--black);color:var(--on-dark)}
+.s-dark{background:radial-gradient(1200px 700px at 75% 45%,#2a0b12 0%,#111113 55%,#0b0b0d 100%);color:var(--on-dark);overflow:hidden}
+.s-light{background:#F2F2F3}
+.s-black{background:radial-gradient(1000px 650px at 75% 50%,#24090f 0%,#141417 60%);color:var(--on-dark)}
 .s-white{background:#fff}
+/* isogrid lattice behind every section: the triangular rib pattern of
+   aerospace and defence structural panels, drifting endlessly. It sits in
+   its own clipped layer so drop-down lists are never cut off. */
+:root{--lat-d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3C/svg%3E");--lat-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(20,20,23,0.07)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(221,5,43,0.4)'/%3E%3C/svg%3E")}
+.lat-box{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lat-box i{position:absolute;top:-207.846px;left:-120px;right:0;bottom:0;will-change:transform;background:var(--lat-d) 0 0/120px 207.846px repeat;animation:lattice 40s linear infinite}
+.lat-box.l i{background-image:var(--lat-l)}
+.lat-box::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 68% 48%,rgba(11,11,13,0) 30%,rgba(11,11,13,.82) 100%)}
+.lat-box.l::after{background:radial-gradient(ellipse 85% 80% at 70% 50%,rgba(255,255,255,0) 35%,rgba(255,255,255,.75) 100%)}
+@keyframes lattice{to{transform:translate(120px,207.846px)}}
+.vs-sec>.vs-in,.vs-sec>.vs-cue{z-index:2}
 /* section heading */
 .vs-eye{font-size:15px;font-weight:700;color:var(--red);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
 .s-dark .vs-eye,.s-black .vs-eye{color:var(--red-on-dark)}
@@ -340,19 +351,15 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .vs-top{position:absolute;right:120px;bottom:14px;background:none;border:0;border-bottom:2px solid var(--ink);padding:2px 0;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink);cursor:pointer}
 .vs-top:hover{color:var(--red);border-color:var(--red)}
 
-/* section 1: welcome
-   - background: an isogrid lattice (the triangular rib pattern of aerospace and
-     defence structural panels) drifting endlessly, with a dark vignette
-   - right: radar with rotating sweep and blips; the aircraft draws itself as
-     one unit, then explodes into its parts with part names, reassembles and
-     repeats (11 s cycle). Each part group sets its own offset --tx / --ty. */
-.s-welcome{background:radial-gradient(1200px 700px at 75% 45%,#2a0b12 0%,#111113 55%,#0b0b0d 100%)}
-.s-welcome::before{content:'';position:absolute;top:-207.846px;left:-120px;right:0;bottom:0;pointer-events:none;will-change:transform;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3C/svg%3E") 0 0/120px 207.846px repeat;animation:lattice 40s linear infinite}
-@keyframes lattice{to{transform:translate(120px,207.846px)}}
-.s-welcome::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 68% 48%,rgba(11,11,13,0) 30%,rgba(11,11,13,.82) 100%)}
-.s-welcome .vs-in,.s-welcome .vs-cue{z-index:2}
-.in-glow{position:absolute;right:8%;top:8%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(221,5,43,.28),rgba(221,5,43,0) 65%);animation:pulse 6s ease-in-out infinite;pointer-events:none;z-index:1}
+/* text on the left, craft drawing on the right (sections 2-5) */
+.vs-art{display:grid;grid-template-columns:1fr 1fr;gap:18px 48px;align-items:center}
+.vs-art>.full{grid-column:1/-1}
+.art{display:flex;justify-content:center;align-items:center;min-width:0}
+.vs-sec .art .craft{max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 70px)}
+.s-open .art .craft{max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 225px)}
+
+/* section 1: welcome (airliner over a radar) */
+.in-glow{position:absolute;right:8%;top:8%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(221,5,43,.28),rgba(221,5,43,0) 65%);animation:pulse 6s ease-in-out infinite;pointer-events:none}
 @keyframes pulse{50%{transform:scale(1.12);opacity:.7}}
 .in-wrap{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:30px}
 .in-eye{color:var(--red-on-dark);font-size:18px;font-weight:700;margin-bottom:6px}
@@ -373,67 +380,108 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .in-alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer;transition:border-color .2s,background .2s}
 .in-alt:hover{border-color:#fff;background:rgba(255,255,255,.06)}
 .in-right{display:flex;justify-content:center}
-.in-plane{width:100%;max-width:620px;height:auto;max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 60px);overflow:visible}
-/* radar */
-.in-plane .ring{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
-.in-plane .ring.faint{stroke:rgba(255,255,255,.08)}
-.in-plane .ring.dash{stroke:rgba(255,61,94,.45);stroke-dasharray:4 10;transform-origin:300px 300px;animation:spin 40s linear infinite}
-.in-plane .rx{stroke:rgba(255,255,255,.07);stroke-width:1;stroke-dasharray:3 7;fill:none}
-.in-plane .tick{stroke:rgba(255,255,255,.28);stroke-width:1.2;fill:none}
-.in-plane .brg{fill:rgba(255,255,255,.45);font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:2px}
-.in-plane .sweep{transform-origin:300px 300px;opacity:0}
-.in-plane .sw{fill:url(#swGrad)}
-.in-plane .swl{stroke:var(--red-on-dark);stroke-width:1.6;filter:drop-shadow(0 0 5px #ff3d5e)}
-.in-plane .blip{opacity:0}
-.in-plane .blip circle{fill:none;stroke:var(--red-on-dark);stroke-width:1.2}
-.in-plane .blip .bc{fill:var(--red-on-dark);stroke:none}
-.vs-sec.in .in-plane .sweep{opacity:1;animation:spin 5s linear infinite;transition:opacity .6s}
-.vs-sec.in .in-plane .blip{animation:blip 5s linear infinite;animation-delay:var(--a)}
+
+/* ---- CRAFT DRAWINGS (all sections) ----
+   Each drawing draws itself as one unit, then explodes into its parts with
+   part names, reassembles and repeats (11 s cycle). Part groups (.xp) carry
+   their own explode offset --tx / --ty. Dark drawings (.dk) use white lines,
+   light ones (.lt) dark lines. Backdrops: radar, rotor disk, dimension lines,
+   flight path. */
+.craft{width:100%;max-width:620px;height:auto;max-height:calc(100vh - var(--hh,146px) - var(--fh,50px) - 60px);overflow:visible}
+.craft .ring{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+.craft .ring.faint{stroke:rgba(255,255,255,.08)}
+.craft .ring.dash{stroke:rgba(255,61,94,.45);stroke-dasharray:4 10;transform-origin:300px 300px;animation:spin 40s linear infinite}
+.craft .ring.dash2{stroke:rgba(20,20,23,.2);stroke-dasharray:2 12;transform-origin:300px 300px;animation:spin 60s linear infinite reverse}
+.craft .rx{stroke:rgba(255,255,255,.07);stroke-width:1;stroke-dasharray:3 7;fill:none}
+.craft .tick{stroke:rgba(255,255,255,.28);stroke-width:1.2;fill:none}
+.craft .brg{fill:rgba(255,255,255,.45);font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:2px}
+.craft .brk{fill:none;stroke:var(--red-on-dark);stroke-width:2.2}
+.craft .sweep{transform-origin:300px 300px;opacity:0}
+.craft .swl{stroke:var(--red-on-dark);stroke-width:1.6;filter:drop-shadow(0 0 5px #ff3d5e)}
+.craft .blip{opacity:0}
+.craft .blip circle{fill:none;stroke:var(--red-on-dark);stroke-width:1.2}
+.craft .blip .bc{fill:var(--red-on-dark);stroke:none}
+.vs-sec.in .craft .sweep{opacity:1;animation:spin 5s linear infinite;transition:opacity .6s}
+.vs-sec.in .craft .blip{animation:blip 5s linear infinite;animation-delay:var(--a)}
 @keyframes blip{0%{opacity:1}55%{opacity:.12}100%{opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* aircraft lines: drawn once as a single unit */
-.in-plane .ln{fill:none;stroke:#fff;stroke-opacity:.92;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;stroke-linejoin:round}
-.in-plane .ln.strong{stroke-width:2.2}
-.in-plane .ln.thin{stroke-width:.9;stroke-opacity:.5}
-.in-plane .ln.red{stroke:var(--red-on-dark);stroke-opacity:1;stroke-width:1.8}
-.vs-sec.in .in-plane .ln{animation:draw 1.5s ease forwards;animation-delay:var(--d)}
+/* helicopter rotor disk, propellers, dimension lines, flight path */
+.craft .disk{fill:rgba(221,5,43,.04);stroke:rgba(221,5,43,.45);stroke-width:1.2;stroke-dasharray:6 8}
+.craft .rot,.craft .prop,.craft .trot{transform-box:fill-box;transform-origin:center}
+.vs-sec.in .craft .rot{animation:spin 1.2s linear infinite}
+.vs-sec.in .craft .prop{animation:propX .32s linear infinite}
+.vs-sec.in .craft .trot{animation:propY .26s linear infinite}
+@keyframes propX{50%{transform:scaleX(.12)}}
+@keyframes propY{50%{transform:scaleY(.12)}}
+.craft .pdisk{fill:none;stroke:rgba(221,5,43,.4);stroke-width:1;stroke-dasharray:3 5}
+.craft .dim path{fill:none;stroke:rgba(20,20,23,.35);stroke-width:1.2}
+.craft .dim text{fill:rgba(20,20,23,.55);font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:3px}
+.craft .fp{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:6 8;opacity:.6}
+.vs-sec.in .craft .fp{animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-28}}
+.craft .wp path{fill:#fff;stroke:var(--red);stroke-width:1.6}
+.craft .wp text{fill:var(--red);font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:2px}
+.vs-sec.in .craft .wp path{animation:wp 1.6s ease-in-out infinite}
+@keyframes wp{50%{fill:var(--red)}}
+/* the craft itself: drawn once as a single unit */
+.craft .ln{fill:none;stroke:#fff;stroke-opacity:.92;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;stroke-linejoin:round}
+.craft .ln.strong{stroke-width:2.2}
+.craft .ln.thin{stroke-width:.9;stroke-opacity:.5}
+.craft .ln.red{stroke:var(--red-on-dark);stroke-opacity:1;stroke-width:1.8}
+.vs-sec.in .craft .ln{animation:draw 1.5s ease forwards;animation-delay:var(--d)}
 @keyframes draw{to{stroke-dashoffset:0}}
-/* explode -> hold with part names -> reassemble -> hold, every 11 s */
-.vs-sec.in .in-plane .xp{animation:explode 11s cubic-bezier(.65,0,.35,1) 3s infinite}
+/* explode -> hold with part names -> reassemble -> hold */
+.vs-sec.in .craft .xp{animation:explode 11s cubic-bezier(.65,0,.35,1) 3s infinite}
 @keyframes explode{0%,100%{transform:translate(0,0)}12%,68%{transform:translate(var(--tx),var(--ty))}80%{transform:translate(0,0)}}
-.in-plane .call{opacity:0}
-.in-plane .call circle{fill:var(--red-on-dark)}
-.in-plane .call path{stroke:var(--red-on-dark);stroke-width:1.2;fill:none;stroke-dasharray:1;stroke-dashoffset:1}
-.in-plane .call text{fill:#fff;font-family:var(--fn);font-size:15px;font-weight:700;letter-spacing:1.5px}
-.vs-sec.in .in-plane .call{animation:callout 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
-.vs-sec.in .in-plane .call path{animation:lead 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
+.craft .call{opacity:0}
+.craft .call circle{fill:var(--red-on-dark)}
+.craft .call path{stroke:var(--red-on-dark);stroke-width:1.2;fill:none;stroke-dasharray:1;stroke-dashoffset:1}
+.craft .call text{fill:#fff;font-family:var(--fn);font-size:15px;font-weight:700;letter-spacing:1.5px;paint-order:stroke;stroke:#121215;stroke-width:5px;stroke-linejoin:round}
+.vs-sec.in .craft .call{animation:callout 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
+.vs-sec.in .craft .call path{animation:lead 11s ease infinite;animation-delay:calc(3s + var(--k) * 60ms)}
 @keyframes callout{0%,13%{opacity:0}16%,64%{opacity:1}68%,100%{opacity:0}}
 @keyframes lead{0%,13%{stroke-dashoffset:1}20%,64%{stroke-dashoffset:0}68%,100%{stroke-dashoffset:1}}
-.in-plane .hud text{font-family:var(--fn);font-weight:700;letter-spacing:2px}
-.in-plane .hud .h1{fill:var(--red-on-dark);font-size:15px}
-.in-plane .hud .h2{fill:rgba(255,255,255,.5);font-size:12px}
-.in-plane .hud{opacity:0}
-.vs-sec.in .in-plane .hud{animation:fade .8s ease 1.2s forwards}
+.craft .hud text{font-family:var(--fn);font-weight:700;letter-spacing:2px}
+.craft .hud .h1{fill:var(--red-on-dark);font-size:15px}
+.craft .hud .h2{fill:rgba(255,255,255,.5);font-size:12px}
+.craft .hud{opacity:0}
+.vs-sec.in .craft .hud{animation:fade .8s ease 1.2s forwards}
 @keyframes fade{to{opacity:1}}
+/* light drawings on the light sections */
+.craft.lt .ring{stroke:rgba(20,20,23,.13)}
+.craft.lt .ring.faint{stroke:rgba(20,20,23,.07)}
+.craft.lt .ring.dash{stroke:rgba(221,5,43,.45)}
+.craft.lt .rx{stroke:rgba(20,20,23,.08)}
+.craft.lt .tick{stroke:rgba(20,20,23,.3)}
+.craft.lt .ln{stroke:var(--ink);stroke-opacity:.88}
+.craft.lt .ln.thin{stroke-opacity:.4}
+.craft.lt .ln.red{stroke:var(--red);stroke-opacity:1}
+.craft.lt .call circle{fill:var(--red)}
+.craft.lt .call path{stroke:var(--red)}
+.craft.lt .call text{fill:var(--ink);stroke:#F2F2F3}
+.s-white .craft.lt .call text{stroke:#fff}
+.craft.lt .hud .h1{fill:var(--red)}
+.craft.lt .hud .h2{fill:rgba(20,20,23,.5)}
 
-/* section 2: open a workcenter */
+/* section 2: open a workcenter (helicopter) */
 .s-open .picker{margin:0}
-.s-open .krow{margin:8px 0 0}
+.s-open .krow{margin:4px 0 0}
+.s-open .pk-list{max-height:min(300px,30vh)}
 
 /* section 3: today at a glance - one card per shift */
-.ts3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:10px 0 26px}
-.ts{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-top:4px solid #5A5A62;padding:18px 20px}
-.ts.cur{border-top-color:var(--red-on-dark);background:rgba(221,5,43,.09)}
-.ts-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px;font-weight:700;color:#fff}
+.ts3{display:grid;grid-template-columns:1fr;gap:10px;margin:6px 0 22px}
+.ts{display:grid;grid-template-columns:1fr auto;column-gap:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-left:4px solid #5A5A62;padding:12px 18px}
+.ts.cur{border-left-color:var(--red-on-dark);background:rgba(221,5,43,.09)}
+.ts-h{grid-column:1;display:flex;align-items:baseline;gap:12px;font-size:19px;font-weight:700;color:#fff}
 .ts-h span{font-size:14px;color:var(--on-dark2)}
-.ts-big{font-size:64px;font-weight:700;line-height:1;color:#fff;margin-top:14px;font-variant-numeric:tabular-nums}
-.ts-big small{font-size:24px;color:var(--on-dark2);margin-left:8px}
-.ts-l{font-size:14px;font-weight:700;color:var(--on-dark2)}
-.ts-bar{height:4px;background:rgba(255,255,255,.12);margin:14px 0 12px}
+.ts-big{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:44px;font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.ts-big small{font-size:18px;color:var(--on-dark2);margin-left:6px}
+.ts-l{display:none}
+.ts-bar{grid-column:1;height:3px;background:rgba(255,255,255,.12);margin:8px 0}
 .ts-bar i{display:block;height:100%;width:0;background:#fff;transition:width 1.2s cubic-bezier(.2,.7,.2,1) .5s}
 .ts.cur .ts-bar i{background:var(--red-on-dark)}
 .vs-sec.in .ts-bar i{width:var(--w)}
-.ts-row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:700;color:var(--on-dark2)}
+.ts-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:700;color:var(--on-dark2)}
 .ts-row b{color:#fff;font-size:16px}
 .ts-st{margin-left:auto;text-transform:uppercase;letter-spacing:1px;font-size:12.5px}
 .ts.cur .ts-st{color:var(--red-on-dark)}
@@ -448,45 +496,51 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .fd-b .btn.primary{padding:11px 30px;font-size:15px;margin-right:8px}
 
 /* section 5: how it works */
-.steps{list-style:none;margin:14px 0 28px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--line)}
-.steps li{position:relative;padding:22px 22px 4px 0}
+.steps{list-style:none;margin:10px 0 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.steps li{position:relative;padding:16px 0 12px;border-top:2px solid var(--line)}
 .steps li::before{content:'';position:absolute;top:-2px;left:0;width:0;height:2px;background:var(--red);transition:width .8s ease;transition-delay:calc(var(--i,0) * 140ms + .3s)}
-.vs-sec.in .steps li::before{width:calc(100% - 22px)}
-.steps b{display:block;font-size:44px;line-height:1;color:var(--red);margin-bottom:10px}
-.steps h4{margin:0 0 6px;font-size:18px;color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
-.steps p{margin:0;font-size:15px;font-weight:600;color:var(--text2);line-height:1.5}
+.vs-sec.in .steps li::before{width:100%}
+.steps b{display:block;font-size:36px;line-height:1;color:var(--red);margin-bottom:6px}
+.steps h4{margin:0 0 4px;font-size:17px;color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
+.steps p{margin:0;font-size:14.5px;font-weight:600;color:var(--text2);line-height:1.5}
 .how-l{display:flex;gap:12px;flex-wrap:wrap}
 .how-l .btn{padding:11px 22px;font-size:15px}
 .hf-note{margin:22px 0 0;font-size:14.5px;font-weight:700;color:var(--muted);border-left:4px solid var(--ink);padding-left:12px;max-width:760px}
 
+/* work pages: the same crafts, faint and still, in the corner behind the content */
+main{position:relative;z-index:1}
+.pg-art{position:fixed;right:-20px;bottom:58px;width:min(44vw,600px);z-index:0;pointer-events:none;opacity:.13}
+.pg-art .craft{max-height:none}
+.pg-art .bk,.pg-art .calls,.pg-art .hud{display:none}
+.pg-art .ln{stroke:var(--ink)!important;animation:draw 1.6s ease forwards;animation-delay:var(--d)}
+.pg-art .ln.red{stroke:var(--red)!important}
+body.vs-on .pg-art{display:none}
+
 /* laptops with short screens */
 @media(max-height:760px) and (min-width:901px){
-  .vs-in{padding-top:18px;padding-bottom:18px}
+  .vs-in{padding-top:16px;padding-bottom:16px}
   .in-title{font-size:46px;margin-bottom:12px}.in-sub{font-size:16px;margin-bottom:16px}.in-stats{margin-bottom:18px}.in-stats b{font-size:36px}
-  .vs-h{font-size:36px}.vs-p{font-size:15.5px}
-  .s-open .k-val{font-size:30px}
-  .ts-big{font-size:46px;margin-top:8px}.ts{padding:14px 18px}.ts3{margin-bottom:18px}
-  .steps b{font-size:34px}.steps li{padding-top:16px}.hf-note{margin-top:14px}
+  .vs-h{font-size:34px;margin-bottom:8px}.vs-p{font-size:15px;margin-bottom:10px}
+  .s-open .k-val{font-size:28px}.s-open .k-sub{display:none}.s-open .kc{padding:8px 14px}
+  .ts{padding:8px 14px}.ts-big{font-size:34px}.ts3{margin-bottom:14px;gap:8px}
+  .steps b{font-size:28px}.steps li{padding:10px 0 8px}.steps p{font-size:13.5px}.steps{margin-bottom:14px}.hf-note{margin-top:12px}
+  .find{padding-bottom:16px}
 }
-/* tablets and phones: one column, markers without labels */
+/* tablets and phones: one column; the craft becomes a faint background
+   behind the text (no part names), markers without labels */
 @media(max-width:900px){
   .vs-in{padding:22px 44px 22px 20px}
-  .vs-2col,.in-wrap{grid-template-columns:1fr;gap:16px}
+  .vs-2col,.in-wrap,.vs-art{grid-template-columns:1fr;gap:16px}
   .in-right{order:-1}
   .in-plane{max-height:30vh;max-height:30dvh}
   .in-plane .call text{font-size:19px}
   .in-glow{width:320px;height:320px;right:10%;top:2%}
   .in-title{font-size:38px}
   .vs-h{font-size:34px}
-  .ts3{grid-template-columns:1fr;gap:10px;margin:6px 0 18px}
-  .ts{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:10px 14px}
-  .ts-h{grid-column:1;flex-direction:column;gap:0;font-size:17px}
-  .ts-big{grid-column:2;grid-row:1;margin:0;font-size:36px;align-self:center}
-  .ts-big small{font-size:17px}
-  .ts-l{display:none}
-  .ts-bar{grid-column:1/-1;margin:8px 0}
-  .ts-row{grid-column:1/-1;font-size:13px}
-  .steps{grid-template-columns:1fr 1fr;gap:4px 18px}
+  .vs-art>.art{position:absolute;right:-12%;top:50%;width:80%;transform:translateY(-50%);opacity:.2;z-index:0;pointer-events:none}
+  .vs-art>.art .calls,.vs-art>.art .hud,.vs-art>.art .bk text{display:none}
+  .vs-art>.art .craft{max-height:none}
+  .vs-art>*:not(.art){position:relative;z-index:1}
   .vs-dots{right:10px;gap:10px}
   .vs-dots a span{display:none}
   .vs-top{right:44px}
@@ -504,16 +558,20 @@ body.vs-on main{max-width:none;margin:0;padding:0}
   .in-wrap{gap:10px}
   .vs-cue{bottom:6px}.vs-cue span{display:none}
   .vs-eye{font-size:13px}.vs-h{font-size:27px;margin-bottom:10px}.vs-p{font-size:14.5px;margin-bottom:12px}
+  .vs-art>.art{width:78%;right:-16%;top:-4%;transform:none;opacity:.32}
+  .s-black .vs-art>.art{opacity:.42}
   .s-open .vs-p,.s-open .k-sub{display:none}
-  .s-open .vs-2col{gap:14px}
+  .s-open .vs-art{gap:14px}
   .s-open .krow{margin-top:0}
+  .ts-big{font-size:32px}.ts-h{font-size:16px;flex-direction:column;gap:0}.ts{padding:8px 12px}.ts-row{font-size:13px}
   .find{grid-template-columns:1fr 1fr;padding:4px 14px 14px}
   .fd-b{margin-top:12px;gap:8px}
-  .steps b{font-size:28px;margin-bottom:4px}.steps h4{font-size:14.5px}.steps p{font-size:13px}.steps li{padding:14px 0 4px}
-  .steps{margin-bottom:16px}
+  .steps b{font-size:26px;margin-bottom:4px}.steps h4{font-size:14px}.steps p{font-size:13px}.steps li{padding:10px 0 6px}
+  .steps{margin-bottom:14px;gap:0 14px}
   .how-l .btn{padding:8px 12px;font-size:13.5px}
-  .hf-note{font-size:13px;margin-top:14px}
+  .hf-note{font-size:13px;margin-top:12px}
   .vs-top{right:34px;bottom:8px;font-size:12px}
+  .pg-art{width:90vw;opacity:.09}
 }
 
 /* logo reveal (about 3.5 s, tap to skip) */
@@ -549,8 +607,8 @@ body.intro-on{overflow:hidden}
 /* reduced motion: no logo reveal, sections appear without movement */
 @media(prefers-reduced-motion:reduce){.in-sting{display:none}
   .rv{opacity:1;transform:none;transition:none}.in-plane,.in-glow,.vs-cue i::after{animation:none!important}
-  .in-plane .ln{stroke-dashoffset:0;animation:none!important}.in-plane .calls,.in-plane .sweep,.in-plane .blip{display:none}.in-plane .xp{animation:none!important}.s-welcome::before{animation:none}.ts-bar i{width:var(--w);transition:none}}
-@media print{.intro,.vs-dots{display:none!important}}
+  .craft .ln{stroke-dashoffset:0;animation:none!important}.craft .calls,.craft .sweep,.craft .blip{display:none}.craft .xp,.craft .rot,.craft .prop,.craft .trot,.craft .fp{animation:none!important}.lat-box i{animation:none}.ts-bar i{width:var(--w);transition:none}}
+@media print{.intro,.vs-dots,.pg-art{display:none!important}}
 
 /* ---------- 11. RESPONSIVE (tablets / small screens) ---------- */
 @media(max-width:900px){.cols,.cols2{grid-template-columns:1fr}}

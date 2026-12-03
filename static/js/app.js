@@ -182,6 +182,7 @@ async function render() {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent); const view = parts[0] || 'home';
   $$('.nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 'wc' && a.dataset.v === 'home')));
   document.body.classList.toggle('vs-on', view === 'home');          // home = full-height slider
+  pageArt(view);
   if (view !== 'home' && VS) { VS.stop(); VS = null; }
   const app = $('#app'); app.innerHTML = '<div class="loading">Loading…</div>';
   try {
@@ -192,6 +193,16 @@ async function render() {
     else if (view === 'admin') await vAdmin(app, parts[1] || 'wc');
     else app.innerHTML = '<div class="card">Page not found. <a href="#/">Go to home</a></div>';
   } catch (e) { app.innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
+}
+
+/* Work pages carry one of the craft drawings, faint and still, in the corner:
+   workcenter = helicopter, history = transport, daily status = fighter, admin = UAV. */
+const PAGE_ART = { wc: 'tplHeli', history: 'tplTransport', status: 'tplFighter', admin: 'tplUav' };
+function pageArt(view) {
+  $$('.pg-art').forEach(e => e.remove());
+  const t = PAGE_ART[view]; if (!t || !document.getElementById(t)) return;
+  const d = document.createElement('div'); d.className = 'pg-art'; d.setAttribute('aria-hidden', 'true');
+  d.append($('#' + t).content.cloneNode(true)); document.body.append(d);
 }
 
 /* ---------- 8. HOME: vertical slider ----------
@@ -234,44 +245,47 @@ async function vHome(app, qs) {
   app.innerHTML = `<div class="vs" id="vs">
   <section class="vs-sec s-dark s-welcome" data-name="Welcome"></section>
 
-  <section class="vs-sec s-light s-open" data-name="Open workcenter"><div class="vs-in vs-2col">
-    <div class="rv" style="--i:0"><div class="vs-eye">02 &middot; Workcenter</div>
+  <section class="vs-sec s-light s-open" data-name="Open workcenter"><div class="lat-box l"><i></i></div><div class="vs-in vs-art">
+    <div><div class="rv" style="--i:0"><div class="vs-eye">02 &middot; Workcenter</div>
       <div class="vs-h">Open a <span>workcenter</span></div>
       <p class="vs-p">Search or select your workcenter to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</p>
       <div class="b-now">Now: <b class="liveShift">${esc(shiftLbl(cur))}</b> &middot; shift date <b class="liveSd">${fd(CLK.shift_date)}</b></div></div>
-    <section class="card picker rv" style="--i:1"><h3>Open a workcenter</h3>
+    <section class="card picker rv" style="--i:1;margin-top:18px"><h3>Open a workcenter</h3>
       <div class="pk-row"><div class="pk-box"><input id="wcFind" placeholder="Type name or code, e.g. Press Brake or WC-03" autocomplete="off" spellcheck="false">
         <div class="pk-list hidden" id="wcList" role="listbox"></div></div>
         <button class="btn primary" id="wcOpen" type="button">Open</button></div>
       <div class="pk-foot"><span>${wcs.length - notUpd} of ${wcs.length} workcenters updated this shift</span>
         <a class="lnk" href="#/admin/wc">Add new workcenter</a></div>
-    </section>
+    </section></div>
+    <div class="art" data-tpl="tplHeli"></div>
     <div class="krow full rv" style="--i:2">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>
   </div></section>
 
-  <section class="vs-sec s-black s-today" data-name="Today"><div class="vs-in">
+  <section class="vs-sec s-black s-today" data-name="Today"><div class="lat-box"><i></i></div><div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">03 &middot; Today</div>
       <div class="vs-h">Today <span>at a glance</span></div>
       <p class="vs-p">Shift date <b>${fd(CLK.shift_date)}</b> &ndash; how many workcenters have handed over in each shift.</p></div>
     <div class="ts3">${BOOT.shifts.map(shiftCard).join('')}</div>
-    <div class="vs-acts rv" style="--i:4"><a class="btn primary" href="#/status">Open daily status</a><a class="lnk" href="#/history">Search / History</a></div>
+    <div class="vs-acts rv" style="--i:4"><a class="btn primary" href="#/status">Open daily status</a><a class="lnk" href="#/history">Search / History</a></div></div>
+    <div class="art" data-tpl="tplFighter"></div>
   </div></section>
 
-  <section class="vs-sec s-light s-find" data-name="Search records"><div class="vs-in vs-2col">
+  <section class="vs-sec s-light s-find" data-name="Search records"><div class="lat-box l"><i></i></div><div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">04 &middot; Records</div>
       <div class="vs-h">Search <span>past records</span></div>
       <p class="vs-p">Any date, any workcenter, any shift. Every entry and every read tick is kept for audit, and can be printed or downloaded.</p></div>
-    <form class="card find rv" id="vsFind" style="--i:1" autocomplete="off">
+    <form class="card find rv" id="vsFind" style="--i:1;margin-top:6px" autocomplete="off">
       <div><label for="fdD">Date</label><input type="date" id="fdD" value="${esc(CLK.shift_date)}"></div>
       <div><label for="fdS">Shift</label><select id="fdS"><option value="all">All shifts</option>${BOOT.shifts.map(s => `<option value="${esc(s.code)}">${esc(shiftLbl(s.code))}</option>`).join('')}</select></div>
       <div class="full"><label for="fdW">Workcenter</label><select id="fdW"><option value="all">All workcenters</option>${BOOT.all_workcenters.map(w => `<option value="${w.id}">${esc(w.code)} – ${esc(w.name)}${w.active ? '' : ' (removed)'}</option>`).join('')}</select></div>
       <div class="full"><label for="fdQ">Keyword (optional)</label><input id="fdQ" placeholder="text / name / ID / category"></div>
       <div class="full fd-b"><button class="btn primary" type="submit">Search</button>
         <span class="muted">Quick:</span><button class="btn sm" type="button" data-d="${ymd(sd)}">Today</button><button class="btn sm" type="button" data-d="${ymd(yd)}">Yesterday</button><button class="btn sm" type="button" data-d="${ymd(wk)}" data-t="${ymd(sd)}">Last 7 days</button></div>
-    </form>
+    </form></div>
+    <div class="art" data-tpl="tplTransport"></div>
   </div></section>
 
-  <section class="vs-sec s-white s-how" data-name="How it works"><div class="vs-in">
+  <section class="vs-sec s-white s-how" data-name="How it works"><div class="lat-box l"><i></i></div><div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">05 &middot; How it works</div>
       <div class="vs-h">Four steps, <span>every shift</span></div></div>
     <ol class="steps">
@@ -281,15 +295,17 @@ async function vHome(app, qs) {
       <li class="rv" style="--i:4"><b>04</b><h4>Read &amp; tick</h4><p>The next shift ticks &ldquo;I have read &amp; understood&rdquo; with their ID.</p></li>
     </ol>
     <div class="how-l rv" style="--i:5"><a class="btn" href="guide.html" target="_blank" rel="noopener">User guide</a><a class="btn" href="#/admin">Admin</a><a class="btn primary" href="#/admin/doc">Revise / Doc Control</a></div>
-    <p class="hf-note rv" style="--i:6">Entries are never edited or deleted. Corrections are added as remarks, every action is written to the audit trail and backups are taken automatically.</p>
-    <button class="vs-top" type="button" data-go="0">Back to top</button>
-  </div></section>
+    <p class="hf-note rv" style="--i:6">Entries are never edited or deleted. Corrections are added as remarks, every action is written to the audit trail and backups are taken automatically.</p></div>
+    <div class="art" data-tpl="tplUav"></div>
+  </div><button class="vs-top" type="button" data-go="0">Back to top</button></section>
 </div>
 <nav class="vs-dots" id="vsDots" aria-label="Home sections"></nav>`;
 
   // section 1: welcome content from the page template, with live numbers
   const wel = $('.s-welcome'); wel.append($('#tplWelcome').content.cloneNode(true));
   const cnt = $$('[data-count]', wel); cnt[0].dataset.count = cnt[0].textContent = wcs.length; cnt[1].dataset.count = cnt[1].textContent = BOOT.shifts.length;
+  // sections 2-5: craft drawings from the page templates
+  $$('.art[data-tpl]', app).forEach(a => a.append($('#' + a.dataset.tpl).content.cloneNode(true)));
   // section 2: workcenter search box
   wcPicker(wcs, cur);
   // section 4: search form -> history screen with the chosen filters

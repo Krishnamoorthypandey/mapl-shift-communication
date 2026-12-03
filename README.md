@@ -18,6 +18,7 @@ Admin PIN in the demo: `demo`. The demo opens with the 16 workcenters and no ent
 | Need | How the system handles it |
 |---|---|
 | Vertical sliding home page | Five full-screen sections slide up and down (mouse wheel, swipe, arrow keys or the markers on the right): Welcome, Open a workcenter, Today at a glance, Search past records, How it works. |
+| Animated craft in every section | Each section has its own line-drawn craft (airliner, helicopter, fighter, twin-turboprop transport, UAV) that draws itself, explodes into its named parts and reassembles, over a radar, rotor disk, dimension lines or flight path, on an isogrid lattice background. Work pages show the same crafts faintly in the corner. |
 | One board for all shifts and workcenters | The "Open a workcenter" section has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
 | Who is writing | The person types their **Employee ID** and the **name fills in automatically**. A new person adds themselves once, on the same screen. |
 | No back-dating | **Date, time and shift are automatic**, taken from the server clock. A night shift is recorded under the date on which it started. |
