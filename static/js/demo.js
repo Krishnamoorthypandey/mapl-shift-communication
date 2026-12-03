@@ -318,6 +318,7 @@
   /* top strip: show that this is the demo, the demo PIN, and a reset link */
   document.addEventListener('DOMContentLoaded', () => {
     const t = document.querySelector('.topstrip span:last-child');
+    if (t) t.parentNode.classList.add('is-demo');      // phones then show this demo line instead of the title
     if (t) t.innerHTML = `DEMO - entries are saved in this browser only &middot; Admin PIN: <b>${DEMO_PIN}</b> &middot; <a href="#" id="demoReset">Clear demo</a>`;
     const r = document.getElementById('demoReset');
     if (r) r.addEventListener('click', e => {

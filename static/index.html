@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAPL – Digital Shift Communication</title>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
   <!-- thin black strip: who owns the system and its control status -->
   <div class="topstrip"><span><b>MAPL</b> · Bengaluru · Shift Communication System</span><span>Internal use only · QAMS controlled document</span></div>
   <div class="brandbar">
-    <a class="brand" href="#/">
+    <a class="brand" href="#/?s=1">
       <img class="logo" id="logo" src="logo.png" alt="Mahindra Aerospace">
       <span class="bsep"></span>
       <span class="btitle"><b>Shift</b> Communication<small id="appTitle">MAPL · Bengaluru</small></span>
@@ -50,17 +50,15 @@
 
 <!-- FOOTER: QAMS document control, always visible and printed on every page -->
 <footer class="qams">
-  <div class="q">QAMS Doc No: <b id="fDoc">—</b><span class="sep">|</span>Rev No: <b id="fRev">—</b><span class="sep">|</span>Rev Date: <b id="fRevD">—</b><span class="sep">|</span><span id="fTitle"></span></div>
+  <div class="q">QAMS Doc No: <b id="fDoc">—</b><span class="sep">|</span>Rev No: <b id="fRev">—</b><span class="qd"><span class="sep">|</span>Rev Date: <b id="fRevD">—</b></span><span class="sep">|</span><span id="fTitle"></span></div>
   <span class="ctl">Controlled document – printed copy is uncontrolled</span>
   <a class="btn sm primary noprint" href="#/admin/doc">Revise / Doc Control</a>
 </footer>
 
-<!-- INTRO: animated welcome screen, shown once per browser session on the home screen.
-     One click (or Enter) opens the dashboard. Artwork = original vector drawing of a twin-turboprop
-     transport aircraft and a helicopter, animated with CSS (propellers and rotors turning). -->
+<!-- LOGO REVEAL: plays once per browser session on top of the home page.
+     A jet flies across and unveils the logo with a red trail, then a red wipe
+     opens onto the first section. Tap, Enter or Esc skips it. -->
 <section id="intro" class="intro hidden" aria-label="Welcome">
-  <!-- opening logo reveal: a jet flies in and unveils the logo with a red trail,
-       then a red and black wipe opens onto the welcome page (tap to skip) -->
   <div class="in-sting" id="inSting" aria-hidden="true">
     <div class="st-core">
       <div class="st-logo"><img src="logo.png" alt=""></div>
@@ -72,31 +70,39 @@
     </div>
     <span class="st-wipe w1"></span><span class="st-wipe w2"></span>
   </div>
+</section>
+
+<!-- WELCOME SECTION of the home slider (copied into section 1 by app.js).
+     Kept here as a template so the aircraft drawing stays readable markup:
+     an aircraft-structure drawing (fuselage frames, wing ribs, spars,
+     stringers) that draws itself line by line when the section is shown. -->
+<template id="tplWelcome">
   <div class="in-glow"></div>
-  <div class="in-wrap">
+  <div class="vs-in in-wrap">
     <div class="in-left">
-      <img class="in-logo" src="logo.png" alt="Mahindra Aerospace">
-      <div class="in-eye">MAPL, Bengaluru</div>
-      <h1 class="in-title">Digital <span>Shift</span> Communication</h1>
-      <p class="in-sub">Precision aerospace manufacturing runs on clear handovers. Every shift, every workcenter, every point written, read and understood &ndash; with a complete audit trail.</p>
-      <div class="in-stats">
-        <div><b id="inWc" data-count="16">0</b><span>Workcenters</span></div>
-        <div><b id="inSh" data-count="3">0</b><span>Shifts</span></div>
+      <div class="in-eye rv" style="--i:0">MAPL, Bengaluru</div>
+      <h1 class="in-title rv" style="--i:1">Digital <span>Shift</span> Communication</h1>
+      <p class="in-sub rv" style="--i:2">Precision aerospace manufacturing runs on clear handovers. Every shift, every workcenter, every point written, read and understood &ndash; with a complete audit trail.</p>
+      <div class="in-stats rv" style="--i:3">
+        <div><b data-count="16">16</b><span>Workcenters</span></div>
+        <div><b data-count="3">3</b><span>Shifts</span></div>
         <div><b>24&times;7</b><span>Audit trail</span></div>
       </div>
-      <button class="in-go" id="introGo" type="button">Enter dashboard</button>
-      <div class="in-hint">Press Enter or click to continue</div>
+      <div class="in-btns rv" style="--i:4">
+        <button class="in-go" type="button" data-go="1">Open a workcenter</button>
+        <button class="in-alt" type="button" data-go="3">Search past records</button>
+      </div>
     </div>
     <div class="in-right"><svg class="in-plane" viewBox="0 0 600 600" role="img" aria-label="Aircraft structure blueprint"><g class="rings"><circle class="ring" cx="300" cy="300" r="285"/><circle class="ring dash" cx="300" cy="300" r="240"/><circle class="ring" cx="300" cy="300" r="170"/></g><path class="ln strong" pathLength="1" style="--d:0.20s" d="M300,40 C318,60 326,110 326,170 L326,470 C326,510 314,545 300,560 C286,545 274,510 274,470 L274,170 C274,110 282,60 300,40 Z"/><path class="ln strong" pathLength="1" style="--d:0.60s" d="M274,250 L60,360 L60,385 L274,330"/><path class="ln strong" pathLength="1" style="--d:0.60s" d="M326,250 L540,360 L540,385 L326,330"/><path class="ln strong" pathLength="1" style="--d:1.00s" d="M282,480 L195,535 L195,550 L282,525"/><path class="ln strong" pathLength="1" style="--d:1.00s" d="M318,480 L405,535 L405,550 L318,525"/><path class="ln" pathLength="1" style="--d:1.10s" d="M300,470 L300,560"/><path class="ln" pathLength="1" style="--d:1.20s" d="M168,292 Q168,284 179,284 Q190,284 190,292 L190,330 L168,330 Z"/><path class="ln" pathLength="1" style="--d:1.20s" d="M410,292 Q410,284 421,284 Q432,284 432,292 L432,330 L410,330 Z"/><path class="ln red" pathLength="1" style="--d:1.30s" d="M289,82 L300,72 L311,82"/><path class="ln red" pathLength="1" style="--d:1.40s" d="M274.0,270.0 L60.0,366.2"/><path class="ln red" pathLength="1" style="--d:1.40s" d="M326.0,270.0 L540.0,366.2"/><path class="ln red" pathLength="1" style="--d:1.50s" d="M274.0,306.0 L60.0,377.5"/><path class="ln red" pathLength="1" style="--d:1.50s" d="M326.0,306.0 L540.0,377.5"/><path class="ln thin" pathLength="1" style="--d:1.60s" d="M248.3,263.2 L248.3,336.6"/><path class="ln thin" pathLength="1" style="--d:1.60s" d="M351.7,263.2 L351.7,336.6"/><path class="ln thin" pathLength="1" style="--d:1.68s" d="M218.4,278.6 L218.4,344.3"/><path class="ln thin" pathLength="1" style="--d:1.68s" d="M381.6,278.6 L381.6,344.3"/><path class="ln thin" pathLength="1" style="--d:1.76s" d="M188.4,294.0 L188.4,352.0"/><path class="ln thin" pathLength="1" style="--d:1.76s" d="M411.6,294.0 L411.6,352.0"/><path class="ln thin" pathLength="1" style="--d:1.84s" d="M158.4,309.4 L158.4,359.7"/><path class="ln thin" pathLength="1" style="--d:1.84s" d="M441.6,309.4 L441.6,359.7"/><path class="ln thin" pathLength="1" style="--d:1.92s" d="M128.5,324.8 L128.5,367.4"/><path class="ln thin" pathLength="1" style="--d:1.92s" d="M471.5,324.8 L471.5,367.4"/><path class="ln thin" pathLength="1" style="--d:2.00s" d="M98.5,340.2 L98.5,375.1"/><path class="ln thin" pathLength="1" style="--d:2.00s" d="M501.5,340.2 L501.5,375.1"/><path class="ln thin" pathLength="1" style="--d:2.08s" d="M72.8,353.4 L72.8,381.7"/><path class="ln thin" pathLength="1" style="--d:2.08s" d="M527.2,353.4 L527.2,381.7"/><path class="ln thin" pathLength="1" style="--d:1.80s" d="M276.0,182.0 L324.0,182.0"/><path class="ln thin" pathLength="1" style="--d:1.85s" d="M276.0,206.0 L324.0,206.0"/><path class="ln thin" pathLength="1" style="--d:1.90s" d="M276.0,230.0 L324.0,230.0"/><path class="ln thin" pathLength="1" style="--d:1.95s" d="M276.0,254.0 L324.0,254.0"/><path class="ln thin" pathLength="1" style="--d:2.00s" d="M276.0,278.0 L324.0,278.0"/><path class="ln thin" pathLength="1" style="--d:2.05s" d="M276.0,302.0 L324.0,302.0"/><path class="ln thin" pathLength="1" style="--d:2.10s" d="M276.0,326.0 L324.0,326.0"/><path class="ln thin" pathLength="1" style="--d:2.15s" d="M276.0,350.0 L324.0,350.0"/><path class="ln thin" pathLength="1" style="--d:2.20s" d="M276.0,374.0 L324.0,374.0"/><path class="ln thin" pathLength="1" style="--d:2.25s" d="M276.0,398.0 L324.0,398.0"/><path class="ln thin" pathLength="1" style="--d:2.30s" d="M276.0,422.0 L324.0,422.0"/><path class="ln thin" pathLength="1" style="--d:2.35s" d="M276.0,446.0 L324.0,446.0"/><path class="ln thin" pathLength="1" style="--d:2.30s" d="M287.0,176.0 L287.0,466.0"/><path class="ln thin" pathLength="1" style="--d:2.38s" d="M300.0,176.0 L300.0,466.0"/><path class="ln thin" pathLength="1" style="--d:2.46s" d="M313.0,176.0 L313.0,466.0"/><path class="ln thin" pathLength="1" style="--d:2.40s" d="M251.6,499.2 L251.6,533.8"/><path class="ln thin" pathLength="1" style="--d:2.40s" d="M348.4,499.2 L348.4,533.8"/><path class="ln thin" pathLength="1" style="--d:2.50s" d="M221.1,518.5 L221.1,542.5"/><path class="ln thin" pathLength="1" style="--d:2.50s" d="M378.9,518.5 L378.9,542.5"/><g class="call" style="--d:2.90s"><circle cx="324" cy="230" r="4"/><path d="M324,230 L420,175"/><text x="426" y="170" text-anchor="start">FUSELAGE FRAME</text></g><g class="call" style="--d:3.10s"><circle cx="470" cy="350" r="4"/><path d="M470,350 L480,440"/><text x="486" y="452" text-anchor="start">WING RIB</text></g><g class="call" style="--d:3.30s"><circle cx="287" cy="420" r="4"/><path d="M287,420 L170,470"/><text x="164" y="482" text-anchor="end">STRINGER</text></g><g class="call" style="--d:3.50s"><circle cx="160" cy="318" r="4"/><path d="M160,318 L110,240"/><text x="104" y="232" text-anchor="end">WING SPAR</text></g><rect class="scan" x="30" y="0" width="540" height="2"/></svg></div>
   </div>
-  <div class="in-foot"><span>Internal use only &middot; QAMS controlled document</span><span id="introClock"></span></div>
-</section>
+  <button class="vs-cue" type="button" data-go="1" aria-label="Next section"><span>Scroll</span><i></i></button>
+</template>
 
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- demo.js switches itself on only for the online demo (GitHub Pages / file / ?demo); on the plant server it does nothing -->
-<script src="js/demo.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/demo.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

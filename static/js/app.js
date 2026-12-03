@@ -112,7 +112,6 @@ function paintClock() {
   $('#clkTime').textContent = t;
   $('#clkDate').textContent = `${p(d.getDate())}-${MON[d.getMonth()]}-${d.getFullYear()}`;
   $$('.liveTime').forEach(e => e.textContent = t);                 // any "auto time" box on screen
-  const ic = document.getElementById('introClock'); if (ic) ic.textContent = `${p(d.getDate())}-${MON[d.getMonth()]}-${d.getFullYear()}  ${t}`;
   if (CLK) {
     $('#clkShift').textContent = shiftLbl(CLK.shift);
     $('#clkSd').textContent = 'Shift date ' + fd(CLK.shift_date);
@@ -182,9 +181,11 @@ async function render() {
   const h = location.hash.slice(1) || '/'; const [path, qs = ''] = h.split('?');
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent); const view = parts[0] || 'home';
   $$('.nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 'wc' && a.dataset.v === 'home')));
+  document.body.classList.toggle('vs-on', view === 'home');          // home = full-height slider
+  if (view !== 'home' && VS) { VS.stop(); VS = null; }
   const app = $('#app'); app.innerHTML = '<div class="loading">Loading…</div>';
   try {
-    if (view === 'home') await vHome(app);
+    if (view === 'home') await vHome(app, new URLSearchParams(qs));
     else if (view === 'wc') await vWC(app, parts[1]);
     else if (view === 'history') await vHistory(app, new URLSearchParams(qs));
     else if (view === 'status') await vStatus(app, new URLSearchParams(qs));
@@ -193,8 +194,18 @@ async function render() {
   } catch (e) { app.innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
 }
 
-/* ---------- 8. HOME: banner, KPIs, workcenter search-and-select ---------- */
-async function vHome(app) {
+/* ---------- 8. HOME: vertical slider ----------
+   The home page is five full-height sections that slide up and down:
+     1 Welcome   2 Open a workcenter   3 Today at a glance
+     4 Search past records   5 How it works
+   Sliding itself is done by the browser (CSS scroll-snap, see app.css
+   section 13); vsInit() adds the side markers, keys and animations.
+   The first home screen after start-up opens on "Welcome"; coming back
+   from a workcenter opens on "Open a workcenter". #/?s=N opens section N. */
+let VS = null;              // the slider on screen: {idx, go(i), wake(), stop()}
+let HOME_SHOWN = false;     // has the home screen been shown since the page loaded?
+
+async function vHome(app, qs) {
   syncClock(await api('/api/clock'));
   const st = await api('/api/status?date=' + CLK.shift_date), cur = CLK.shift;
   const wcs = st.workcenters.filter(w => w.active);
@@ -203,25 +214,175 @@ async function vHome(app) {
   wcs.forEach(w => { const s = w.shifts[cur] || {}; if (!s.points) notUpd++; pts += s.points || 0; reads += s.acks || 0;
     Object.values(w.shifts).forEach(x => high += x.high || 0); });
   const kpi = (v, l, sub, c) => `<div class="kc ${c}"><div class="k-lbl">${l}</div><div class="k-val">${v}</div><div class="k-sub">${sub}</div></div>`;
-  app.innerHTML = `<section class="banner"><div class="b-left"><div class="b-eye">${esc(BOOT.company)}, Bengaluru</div>
-      <div class="b-title">Shift <span>Communication</span> Board</div>
-      <div class="b-desc">Search or select your workcenter to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</div>
-      <div class="b-now">Now: <b class="liveShift">${esc(shiftLbl(cur))}</b> · shift date <b class="liveSd">${fd(CLK.shift_date)}</b></div></div>
-    <div class="b-right"><div class="b-big">SHIFT <span>${esc(cur)}</span></div><div class="b-yr">Current shift</div></div></section>
-   <section class="card picker"><h3>Open a workcenter</h3>
-     <div class="pk-row"><div class="pk-box"><input id="wcFind" placeholder="Type name or code, e.g. Press Brake or WC-03" autocomplete="off" spellcheck="false">
-       <div class="pk-list hidden" id="wcList" role="listbox"></div></div>
-       <button class="btn primary" id="wcOpen" type="button">Open</button></div>
-     <div class="pk-foot"><span>${wcs.length - notUpd} of ${wcs.length} workcenters updated this shift &middot; <a href="#/status">View daily status</a></span>
-       <a class="lnk" href="#/admin/wc">Add new workcenter</a></div>
-   </section>
-   <div class="krow">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>`;
+  // one card per shift of today's shift date: how many workcenters handed over
+  const curIdx = BOOT.shifts.findIndex(s => s.code === cur);
+  const shiftCard = (s, i) => {
+    let upd = 0, p = 0, r = 0;
+    wcs.forEach(w => { const x = w.shifts[s.code] || {}; if (x.points) upd++; p += x.points || 0; r += x.acks || 0; });
+    const state = i < curIdx ? 'Completed' : i === curIdx ? 'Running now' : 'Upcoming';
+    const pc = wcs.length ? Math.round(upd * 100 / wcs.length) : 0;
+    return `<div class="ts rv ${i === curIdx ? 'cur' : ''}" style="--i:${i + 1}">
+      <div class="ts-h">Shift ${esc(s.code)}<span>${esc(s.start)}–${esc(s.end)}</span></div>
+      <div class="ts-big">${upd}<small>/ ${wcs.length}</small></div><div class="ts-l">workcenters updated</div>
+      <div class="ts-bar"><i style="--w:${pc}%"></i></div>
+      <div class="ts-row"><span><b>${p}</b> points</span><span><b>${r}</b> read ticks</span><span class="ts-st">${state}</span></div></div>`;
+  };
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const sd = new Date(CLK.shift_date + 'T00:00:00'), yd = new Date(sd); yd.setDate(sd.getDate() - 1);
+  const wk = new Date(sd); wk.setDate(sd.getDate() - 6);
+
+  app.innerHTML = `<div class="vs" id="vs">
+  <section class="vs-sec s-dark s-welcome" data-name="Welcome"></section>
+
+  <section class="vs-sec s-light s-open" data-name="Open workcenter"><div class="vs-in vs-2col">
+    <div class="rv" style="--i:0"><div class="vs-eye">02 &middot; Workcenter</div>
+      <div class="vs-h">Open a <span>workcenter</span></div>
+      <p class="vs-p">Search or select your workcenter to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</p>
+      <div class="b-now">Now: <b class="liveShift">${esc(shiftLbl(cur))}</b> &middot; shift date <b class="liveSd">${fd(CLK.shift_date)}</b></div></div>
+    <section class="card picker rv" style="--i:1"><h3>Open a workcenter</h3>
+      <div class="pk-row"><div class="pk-box"><input id="wcFind" placeholder="Type name or code, e.g. Press Brake or WC-03" autocomplete="off" spellcheck="false">
+        <div class="pk-list hidden" id="wcList" role="listbox"></div></div>
+        <button class="btn primary" id="wcOpen" type="button">Open</button></div>
+      <div class="pk-foot"><span>${wcs.length - notUpd} of ${wcs.length} workcenters updated this shift</span>
+        <a class="lnk" href="#/admin/wc">Add new workcenter</a></div>
+    </section>
+    <div class="krow full rv" style="--i:2">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>
+  </div></section>
+
+  <section class="vs-sec s-black s-today" data-name="Today"><div class="vs-in">
+    <div class="rv" style="--i:0"><div class="vs-eye">03 &middot; Today</div>
+      <div class="vs-h">Today <span>at a glance</span></div>
+      <p class="vs-p">Shift date <b>${fd(CLK.shift_date)}</b> &ndash; how many workcenters have handed over in each shift.</p></div>
+    <div class="ts3">${BOOT.shifts.map(shiftCard).join('')}</div>
+    <div class="vs-acts rv" style="--i:4"><a class="btn primary" href="#/status">Open daily status</a><a class="lnk" href="#/history">Search / History</a></div>
+  </div></section>
+
+  <section class="vs-sec s-light s-find" data-name="Search records"><div class="vs-in vs-2col">
+    <div class="rv" style="--i:0"><div class="vs-eye">04 &middot; Records</div>
+      <div class="vs-h">Search <span>past records</span></div>
+      <p class="vs-p">Any date, any workcenter, any shift. Every entry and every read tick is kept for audit, and can be printed or downloaded.</p></div>
+    <form class="card find rv" id="vsFind" style="--i:1" autocomplete="off">
+      <div><label for="fdD">Date</label><input type="date" id="fdD" value="${esc(CLK.shift_date)}"></div>
+      <div><label for="fdS">Shift</label><select id="fdS"><option value="all">All shifts</option>${BOOT.shifts.map(s => `<option value="${esc(s.code)}">${esc(shiftLbl(s.code))}</option>`).join('')}</select></div>
+      <div class="full"><label for="fdW">Workcenter</label><select id="fdW"><option value="all">All workcenters</option>${BOOT.all_workcenters.map(w => `<option value="${w.id}">${esc(w.code)} – ${esc(w.name)}${w.active ? '' : ' (removed)'}</option>`).join('')}</select></div>
+      <div class="full"><label for="fdQ">Keyword (optional)</label><input id="fdQ" placeholder="text / name / ID / category"></div>
+      <div class="full fd-b"><button class="btn primary" type="submit">Search</button>
+        <span class="muted">Quick:</span><button class="btn sm" type="button" data-d="${ymd(sd)}">Today</button><button class="btn sm" type="button" data-d="${ymd(yd)}">Yesterday</button><button class="btn sm" type="button" data-d="${ymd(wk)}" data-t="${ymd(sd)}">Last 7 days</button></div>
+    </form>
+  </div></section>
+
+  <section class="vs-sec s-white s-how" data-name="How it works"><div class="vs-in">
+    <div class="rv" style="--i:0"><div class="vs-eye">05 &middot; How it works</div>
+      <div class="vs-h">Four steps, <span>every shift</span></div></div>
+    <ol class="steps">
+      <li class="rv" style="--i:1"><b>01</b><h4>Select workcenter</h4><p>Search by name or code and open it.</p></li>
+      <li class="rv" style="--i:2"><b>02</b><h4>Employee ID</h4><p>Type your ID &ndash; the name fills in. New person? Add the name once.</p></li>
+      <li class="rv" style="--i:3"><b>03</b><h4>Write</h4><p>Write the communication. Date, time and shift come from the server clock.</p></li>
+      <li class="rv" style="--i:4"><b>04</b><h4>Read &amp; tick</h4><p>The next shift ticks &ldquo;I have read &amp; understood&rdquo; with their ID.</p></li>
+    </ol>
+    <div class="how-l rv" style="--i:5"><a class="btn" href="guide.html" target="_blank" rel="noopener">User guide</a><a class="btn" href="#/admin">Admin</a><a class="btn primary" href="#/admin/doc">Revise / Doc Control</a></div>
+    <p class="hf-note rv" style="--i:6">Entries are never edited or deleted. Corrections are added as remarks, every action is written to the audit trail and backups are taken automatically.</p>
+    <button class="vs-top" type="button" data-go="0">Back to top</button>
+  </div></section>
+</div>
+<nav class="vs-dots" id="vsDots" aria-label="Home sections"></nav>`;
+
+  // section 1: welcome content from the page template, with live numbers
+  const wel = $('.s-welcome'); wel.append($('#tplWelcome').content.cloneNode(true));
+  const cnt = $$('[data-count]', wel); cnt[0].dataset.count = cnt[0].textContent = wcs.length; cnt[1].dataset.count = cnt[1].textContent = BOOT.shifts.length;
+  // section 2: workcenter search box
   wcPicker(wcs, cur);
+  // section 4: search form -> history screen with the chosen filters
+  const find = (d, t) => {
+    const p = new URLSearchParams({ date: d || $('#fdD').value || CLK.shift_date, to: t || '', wc: $('#fdW').value, shift: $('#fdS').value, q: $('#fdQ').value.trim() });
+    location.hash = '#/history?' + p.toString();
+  };
+  $('#vsFind').addEventListener('submit', e => { e.preventDefault(); find(); });
+  $$('#vsFind [data-d]').forEach(b => b.onclick = () => find(b.dataset.d, b.dataset.t));
+  // which section to open on
+  const want = parseInt(qs.get('s'), 10);
+  const start = want >= 1 ? want - 1 : VS ? VS.idx : HOME_SHOWN ? 1 : 0;
+  HOME_SHOWN = true;
+  if (VS) VS.stop();
+  vsInit(start);
 }
 
-/** Search-and-select box for workcenters (replaces a grid of tiles).
-    Tap / focus = full list; typing filters by code, name or area; arrow keys +
-    Enter or a tap opens the workcenter. Each row shows this shift's status. */
+/* Slider behaviour: side markers, keys, "go to section", and the reveal
+   animation (class "in") each time a section becomes the active one. */
+function vsInit(start) {
+  const box = $('#vs'), secs = $$('.vs-sec', box), dots = $('#vsDots');
+  dots.innerHTML = secs.map((s, i) => `<a href="#" data-go="${i}" aria-label="${esc(s.dataset.name)}"><span>${String(i + 1).padStart(2, '0')} ${esc(s.dataset.name)}</span><i></i></a>`).join('');
+  const S = { idx: start };
+  S.go = (i, smooth = true) => { i = Math.max(0, Math.min(secs.length - 1, i)); box.scrollTo({ top: secs[i].offsetTop, behavior: smooth ? 'smooth' : 'auto' }); };
+  const mark = i => {
+    S.idx = i;
+    $$('a', dots).forEach((a, k) => a.classList.toggle('on', k === i));
+    dots.classList.toggle('dk', /s-dark|s-black/.test(secs[i].className));    // light markers on dark sections
+  };
+  const wake = sec => {
+    if (!sec || document.body.classList.contains('sting-on') || sec.classList.contains('in')) return;
+    sec.classList.add('in');
+    if (sec.classList.contains('s-welcome')) countUp(sec);
+  };
+  S.wake = () => wake(secs[S.idx]);
+  // active section = the one crossing the middle line of the slider
+  const ioMid = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mark(secs.indexOf(e.target)); wake(e.target); } }),
+    { root: box, rootMargin: '-49% 0px -49% 0px', threshold: 0 });
+  // a section that has left the screen completely replays its animation next time
+  const ioOut = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.classList.remove('in'); }), { root: box, threshold: 0 });
+  secs.forEach(s => { ioMid.observe(s); ioOut.observe(s); });
+  S.stop = () => { ioMid.disconnect(); ioOut.disconnect(); };
+  // mouse wheel / touchpad: one notch or one flick = one section (touch screens slide natively)
+  let lock = 0, last = 0, flick = false, acc = 0;
+  box.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.target.closest('.pk-list')) return;            // pinch-zoom, or scrolling the search list
+    const sec = secs[S.idx], inSec = box.scrollTop - sec.offsetTop, room = sec.offsetHeight - box.clientHeight;
+    if (room > 4 && ((e.deltaY > 0 && inSec < room - 2) || (e.deltaY < 0 && inSec > 2))) return;   // tall section: scroll inside it first
+    e.preventDefault();
+    const now = performance.now(), gap = now - last; last = now;
+    if (now < lock) return;                    // still sliding
+    if (flick && gap < 150) return;            // same touchpad flick still coasting
+    flick = false; acc += e.deltaY;
+    if (Math.abs(acc) < 30) return;
+    S.go(S.idx + (acc > 0 ? 1 : -1)); acc = 0; lock = now + 800; flick = true;
+  }, { passive: false });
+  // anything with data-go="N" (buttons, markers) slides to section N
+  [box, dots].forEach(el => el.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (!g) return;
+    e.preventDefault(); S.go(+g.dataset.go);
+  }));
+  VS = S;
+  mark(start); box.scrollTop = secs[start].offsetTop;    // open on the chosen section without animation
+}
+
+/** Count the welcome numbers up from 0. */
+function countUp(root) {
+  $$('[data-count]', root).forEach(b => {
+    const n = +b.dataset.count, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0 - 500) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - Math.max(0, k), 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* Keys on the home slider: arrows / Page Up / Page Down / Space / Home / End. */
+document.addEventListener('keydown', e => {
+  if (!VS || !document.body.classList.contains('vs-on') || document.body.classList.contains('intro-on') || $('#modal .mbg')) return;
+  if (e.target.closest('input, select, textarea, [contenteditable]')) return;
+  const k = e.key, i = VS.idx;
+  const to = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.target.closest('button, a'))) ? i + 1
+    : (k === 'ArrowUp' || k === 'PageUp') ? i - 1 : k === 'Home' ? 0 : k === 'End' ? 99 : null;
+  if (to === null) return;
+  e.preventDefault(); VS.go(to);
+});
+
+/* The slider fills the space between the header and the QAMS footer; their
+   heights change with screen size, so keep two CSS variables up to date. */
+function measureBars() {
+  const r = document.documentElement.style;
+  r.setProperty('--hh', $('header.top').offsetHeight + 'px');
+  r.setProperty('--fh', $('footer.qams').offsetHeight + 'px');
+}
+
 function wcPicker(wcs, cur) {
   const inp = $('#wcFind'), list = $('#wcList');
   const items = wcs.map(w => ({ w, k: `${w.code} ${w.name} ${w.area || ''}`.toLowerCase(), ok: (w.shifts[cur] || {}).points > 0 }));
@@ -570,46 +731,34 @@ async function aSecurity(box) {
    One click on "Enter dashboard" (or Enter / Space) fades it out. */
 function initIntro() {
   const el = $('#intro'); if (!el) return;
-  if (sessionStorage.getItem('mapl_intro_seen') || (location.hash && location.hash !== '#/')) { el.remove(); return; }
-  el.classList.remove('hidden'); document.body.classList.add('intro-on');
-  const go = () => {
-    sessionStorage.setItem('mapl_intro_seen', '1');
-    el.classList.add('leave'); document.body.classList.remove('intro-on');
-    document.removeEventListener('keydown', onKey);
-    setTimeout(() => el.remove(), 650);
+  const onHome = !location.hash || /^#\/?(\?|$)/.test(location.hash);
+  if (sessionStorage.getItem('mapl_intro_seen') || !onHome || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+  sessionStorage.setItem('mapl_intro_seen', '1');
+  el.classList.remove('hidden'); document.body.classList.add('intro-on', 'sting-on');
+  const st = $('#inSting'); let tA = 0, tB = 0, shown = false;
+  // the first section starts its animation when the red wipe uncovers it
+  const reveal = () => { if (shown) return; shown = true; document.body.classList.remove('sting-on'); if (VS) VS.wake(); };
+  const end = () => {
+    clearTimeout(tA); clearTimeout(tB); reveal(); el.remove();
+    document.body.classList.remove('intro-on'); document.removeEventListener('keydown', onKey);
   };
-  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st && st.isConnected) skip(); else go(); } };
-  $('#introGo').onclick = go; document.addEventListener('keydown', onKey);
-  // count-up of the numbers (workcenters / shifts) after the text has appeared
-  const countUp = () => $$('#intro [data-count]').forEach(b => {
-    const n = +b.dataset.count, t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-  // "go" starts the welcome-page animations; it is added when the logo reveal ends
-  const start = () => { if (el.classList.contains('go')) return; el.classList.add('go'); setTimeout(countUp, 1300); };
-  const st = $('#inSting'); let tA = 0, tB = 0;
-  const skip = () => { clearTimeout(tA); clearTimeout(tB); if (st) st.remove(); start(); };
-  if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) skip();
-  else {
-    tA = setTimeout(() => { st.classList.add('done'); start(); }, 2950);   // the red wipe covers the screen now
-    tB = setTimeout(() => st.remove(), 3600);     // wipes have left the screen
-    st.addEventListener('click', skip);           // tap to skip the logo reveal
-  }
-}
-/** Put the real numbers on the intro once the start-up data has arrived. */
-function introStats() {
-  if (!BOOT) return;
-  const wc = $('#inWc'), sh = $('#inSh');
-  if (wc) { wc.dataset.count = BOOT.workcenters.length; if (wc.textContent !== '0') wc.textContent = BOOT.workcenters.length; }
-  if (sh) { sh.dataset.count = BOOT.shifts.length; if (sh.textContent !== '0') sh.textContent = BOOT.shifts.length; }
+  const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); end(); } };
+  tA = setTimeout(() => { st.classList.add('done'); reveal(); }, 2950);   // the red wipe covers the screen now
+  tB = setTimeout(end, 3600);                                             // wipes have left the screen
+  st.addEventListener('click', end); document.addEventListener('keydown', onKey);
 }
 
 /* ---------- 13. START ---------- */
 $('#logo').addEventListener('error', e => { e.target.style.display = 'none'; });   // hide if logo.png is missing
-initIntro();                                                                        // welcome screen first
+measureBars();
+if (window.ResizeObserver) { const ro = new ResizeObserver(measureBars); ro.observe($('header.top')); ro.observe($('footer.qams')); }
+window.addEventListener('resize', measureBars);
+// "Workcenters" in the menu / the logo: on the home screen, just slide to that section
+$('.nav a[data-v="home"]').addEventListener('click', e => { if (VS && document.body.classList.contains('vs-on')) { e.preventDefault(); VS.go(1); } });
+$('.brand').addEventListener('click', e => { if (VS && document.body.classList.contains('vs-on')) { e.preventDefault(); VS.go(0); } });
+initIntro();                                                                        // logo reveal first
 (async () => {
-  try { await loadBoot(); introStats(); }
+  try { await loadBoot(); }
   catch (e) { $('#app').innerHTML = `<div class="card error">${esc(e.message)}</div>`; return; }
   window.addEventListener('hashchange', render);
   render();

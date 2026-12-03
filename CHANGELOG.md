@@ -4,7 +4,8 @@ All notable changes to this project. A change to the program files needs a DCR, 
 
 ## [1.1] – 2026-12-03
 ### Added
-- **Animated welcome screen:** opens with a logo reveal (a jet flies across and unveils the Mahindra Aerospace logo with a red trail, then a red wipe; tap to skip). Then an aircraft-structure drawing draws itself (fuselage frames, wing ribs, spars, stringers) with a scan line and callouts. One click opens the dashboard; shown once per browser session; workcenter bookmarks skip it.
+- **Vertical sliding home page:** five full-screen sections (Welcome, Open a workcenter, Today at a glance, Search past records, How it works) that slide with the mouse wheel, a swipe, arrow / Page keys or the side markers; each section animates in when shown. Built on CSS scroll-snap, no extra library.
+- **Logo reveal:** once per browser session a jet flies across and unveils the Mahindra Aerospace logo with a red trail, then a red wipe opens the first section (tap to skip). The welcome section's aircraft-structure drawing (fuselage frames, wing ribs, spars, stringers) draws itself with a scan line and callouts.
 - **Online demo mode** (GitHub Pages): the dashboard runs in the browser and starts empty, so entries can be made live during a demonstration; **Clear demo** wipes them. The plant server is unaffected.
 - **Security layer:** network allow-list, rate limiting, PBKDF2-hashed admin PIN (`--set-pin`), brute-force lock-out, IP-bound admin session tokens, CSRF protection, Content-Security-Policy and other security headers, request size and time limits, static file guard, optional HTTPS.
 - **File integrity (tamper) check** with `--seal`, plus a new **Admin → Security** tab showing alerts, protections and the security log.

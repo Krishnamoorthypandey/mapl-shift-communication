@@ -17,7 +17,8 @@ Admin PIN in the demo: `demo`. The demo opens with the 16 workcenters and no ent
 
 | Need | How the system handles it |
 |---|---|
-| One board for all shifts and workcenters | The home screen has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
+| Vertical sliding home page | Five full-screen sections slide up and down (mouse wheel, swipe, arrow keys or the markers on the right): Welcome, Open a workcenter, Today at a glance, Search past records, How it works. |
+| One board for all shifts and workcenters | The "Open a workcenter" section has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
 | Who is writing | The person types their **Employee ID** and the **name fills in automatically**. A new person adds themselves once, on the same screen. |
 | No back-dating | **Date, time and shift are automatic**, taken from the server clock. A night shift is recorded under the date on which it started. |
 | Proof that it was read | Every point has an **"I have read & understood" tick box**. Each reader ticks with their ID, and their name and time are stored. |
