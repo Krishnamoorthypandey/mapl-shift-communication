@@ -4,6 +4,9 @@
 
 This app replaces the paper shift-communication register. It covers all three shifts and every workcenter. It runs as a web page on the **plant network only**: there is no internet, no cloud, and nothing to install on shop-floor PCs.
 
+**Live demo (sample data, runs in your browser):** https://krishnamoorthypandey.github.io/mapl-shift-communication/  
+Admin PIN in the demo: `demo`. Each visitor gets a private copy of the sample data; use **Reset demo** in the top strip to start again.
+
 ![Home screen](docs/screenshots/home.png)
 
 ---
