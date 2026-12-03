@@ -205,43 +205,10 @@ function pageArt(view) {
   d.append($('#' + t).content.cloneNode(true)); document.body.append(d);
 }
 
-/* Section backgrounds: a zoom into the material, one level per section -
-   surface finish, microstructure, crystal lattice, unit cell, atom.
-   layer(kind, light) returns the background markup for a section. */
-const MOVING = { surf: ['', 'mv', ''], micro: ['mv', '', ''], xtal: ['mv', 'mv', ''], cell: ['', '', ''], atom: ['', '', ''] };
-function layer(kind, light) {
-  const m = MOVING[kind];
-  const extra = kind === 'cell' ? unitCell() : kind === 'atom' ? atomArt() : '';
-  return `<div class="lat-box ${kind}${light ? ' l' : ''}"><div class="lyr"><i class="a ${m[0]}"></i><i class="b ${m[1]}"></i><i class="c ${m[2]}"></i>${extra}</div></div>`;
-}
-/** One face-centred cubic unit cell in 3D: 8 corner atoms, 6 face atoms (red), 12 edges. */
-function unitCell() {
-  const h = 'calc(var(--s) / 2)', n = 'calc(var(--s) / -2)', v = [n, h];
-  let a = '', e = '';
-  v.forEach(x => v.forEach(y => v.forEach(z => { a += `<i class="at" style="--x:${x};--y:${y};--z:${z}"></i>`; })));
-  [['0px', '0px', h], ['0px', '0px', n], ['0px', h, '0px'], ['0px', n, '0px'], [h, '0px', '0px'], [n, '0px', '0px']]
-    .forEach(([x, y, z]) => { a += `<i class="at f" style="--x:${x};--y:${y};--z:${z}"></i>`; });
-  // each edge is drawn twice (crossed) so it never disappears when seen edge-on
-  v.forEach(p => v.forEach(q => ['0deg', '90deg'].forEach(r => {
-    e += `<i class="ed x" style="--y:${p};--z:${q};--r:${r}"></i><i class="ed y" style="--x:${p};--z:${q};--r:${r}"></i><i class="ed z" style="--x:${p};--y:${q};--r:${r}"></i>`;
-  })));
-  return `<div class="ucell"><div class="uc-rot">${e}${a}</div></div>`;
-}
-/** Aluminium atom: nucleus and three tilted elliptical electron shells (2, 8, 3 electrons);
-    each electron travels along its shell (SVG motion path), outer shells slower. */
-function atomArt() {
-  const shells = [[2, 80, 0, 3.5], [8, 150, 60, 7], [3, 225, -60, 11]];
-  const nuc = [[0, 0], [11, 4], [-10, 6], [4, -11], [-6, -9], [12, -8], [-13, -4], [2, 12], [-3, 2]]
-    .map(([x, y], i) => `<circle class="nu${i % 2 ? ' p' : ''}" cx="${300 + x}" cy="${300 + y}" r="9"/>`).join('');
-  const orbs = shells.map(([cnt, r, tilt, dur]) => {
-    const ry = (r * 0.36).toFixed(1);
-    const path = `M${300 - r},300 A${r},${ry} 0 1,1 ${300 + r},300 A${r},${ry} 0 1,1 ${300 - r},300`;
-    let els = '';
-    for (let i = 0; i < cnt; i++) els += `<circle class="el" r="8"><animateMotion dur="${dur}s" begin="-${(i * dur / cnt).toFixed(2)}s" repeatCount="indefinite" path="${path}"/></circle>`;
-    return `<g transform="rotate(${tilt} 300 300)"><path class="orbit" d="${path}"/>${els}</g>`;
-  }).join('');
-  return `<div class="atomv"><svg viewBox="0 0 600 600"><defs><radialGradient id="atGlow"><stop offset="0" stop-color="#DD052B" stop-opacity=".35"/><stop offset="1" stop-color="#DD052B" stop-opacity="0"/></radialGradient></defs>
-    <circle class="glow" cx="300" cy="300" r="60"/>${orbs}${nuc}</svg></div>`;
+/* Section background: the isogrid lattice (the triangular rib pattern of
+   aerospace and defence structural panels) drifting endlessly, dark or light. */
+function layer(light) {
+  return `<div class="lat-box${light ? ' l' : ''}"><div class="lyr"><i class="a mv"></i></div></div>`;
 }
 
 /* ---------- 8. HOME: vertical slider ----------
@@ -282,9 +249,9 @@ async function vHome(app, qs) {
   const wk = new Date(sd); wk.setDate(sd.getDate() - 6);
 
   app.innerHTML = `<div class="vs" id="vs">
-  <section class="vs-sec s-dark s-welcome" data-name="Welcome">${layer('surf')}</section>
+  <section class="vs-sec s-dark s-welcome" data-name="Welcome">${layer()}</section>
 
-  <section class="vs-sec s-light s-open" data-name="Open workcenter">${layer('micro', true)}<div class="vs-in vs-art">
+  <section class="vs-sec s-light s-open" data-name="Open workcenter">${layer(true)}<div class="vs-in vs-art">
     <div><div class="rv" style="--i:0"><div class="vs-eye">02 &middot; Workcenter</div>
       <div class="vs-h">Open a <span>workcenter</span></div>
       <p class="vs-p">Search or select your workcenter to <b>write</b> the shift communication or <b>read &amp; tick</b> it. Date, time and shift are captured automatically.</p>
@@ -300,7 +267,7 @@ async function vHome(app, qs) {
     <div class="krow full rv" style="--i:2">${kpi(pts, 'Points – this shift', 'Communication entries', 'kr')}${kpi(reads, 'Read ticks – this shift', 'Read &amp; understood', 'kg')}${kpi(notUpd, 'Not updated', `of ${wcs.length} workcenters`, notUpd ? 'kr' : 'kg')}${kpi(high, 'Open high priority', 'Today, all shifts', high ? 'ka' : 'kb')}</div>
   </div></section>
 
-  <section class="vs-sec s-black s-today" data-name="Today">${layer('xtal')}<div class="vs-in vs-art"><div>
+  <section class="vs-sec s-black s-today" data-name="Today">${layer()}<div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">03 &middot; Today</div>
       <div class="vs-h">Today <span>at a glance</span></div>
       <p class="vs-p">Shift date <b>${fd(CLK.shift_date)}</b> &ndash; how many workcenters have handed over in each shift.</p></div>
@@ -309,7 +276,7 @@ async function vHome(app, qs) {
     <div class="art" data-tpl="tplFighter"></div>
   </div></section>
 
-  <section class="vs-sec s-light s-find" data-name="Search records">${layer('cell', true)}<div class="vs-in vs-art"><div>
+  <section class="vs-sec s-light s-find" data-name="Search records">${layer(true)}<div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">04 &middot; Records</div>
       <div class="vs-h">Search <span>past records</span></div>
       <p class="vs-p">Any date, any workcenter, any shift. Every entry and every read tick is kept for audit, and can be printed or downloaded.</p></div>
@@ -324,7 +291,7 @@ async function vHome(app, qs) {
     <div class="art" data-tpl="tplTransport"></div>
   </div></section>
 
-  <section class="vs-sec s-white s-how" data-name="How it works">${layer('atom', true)}<div class="vs-in vs-art"><div>
+  <section class="vs-sec s-white s-how" data-name="How it works">${layer(true)}<div class="vs-in vs-art"><div>
     <div class="rv" style="--i:0"><div class="vs-eye">05 &middot; How it works</div>
       <div class="vs-h">Four steps, <span>every shift</span></div></div>
     <ol class="steps">
@@ -384,11 +351,7 @@ function vsInit(start) {
   const ioMid = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mark(secs.indexOf(e.target)); wake(e.target); } }),
     { root: box, rootMargin: '-49% 0px -49% 0px', threshold: 0 });
   // a section that has left the screen completely replays its animation next time
-  const ioOut = new IntersectionObserver(es => es.forEach(e => {
-    const svgs = $$('.atomv svg', e.target);                       // the atom's electrons run only while it is on screen
-    if (!e.isIntersecting) { e.target.classList.remove('in'); svgs.forEach(v => v.pauseAnimations && v.pauseAnimations()); }
-    else svgs.forEach(v => v.unpauseAnimations && v.unpauseAnimations());
-  }), { root: box, threshold: 0 });
+  const ioOut = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.classList.remove('in'); }), { root: box, threshold: 0 });
   secs.forEach(s => { ioMid.observe(s); ioOut.observe(s); });
   S.stop = () => { ioMid.disconnect(); ioOut.disconnect(); };
   // mouse wheel / touchpad: one notch or one flick = one section (touch screens slide natively)
