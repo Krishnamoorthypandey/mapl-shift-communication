@@ -1,13 +1,13 @@
 {
   "app_version": "1.1",
-  "sealed_at": "2026-12-03 07:47:58",
+  "sealed_at": "2026-12-03 07:50:15",
   "files": {
     "START_SERVER.bat": "b18ac361b350e869809532ba16e1b209e83167a6bedb40da03421114ea3b0d91",
     "server.py": "fc1c8aa547361ae79a65d428cf3858438e7d0a86f11babddbecf018549e0c86e",
     "start_server.sh": "b0a54ac5c6d19dabf2c1cdc2ffe7c1bfcecc3b841c564af505e1aed6bcdbb288",
     "static/css/app.css": "6fb65d8d97a2120cfbd7927ad56a14a0fb987329dc7978fdf1c1efe06a3f22e7",
     "static/guide.html": "b7f0579831f74d83392a6da6c38c4dcf33048741afc4db93f0d717b1e56ea46e",
-    "static/index.html": "e1a7e8647128dd45def6d514fb269cedfe0a190b17d6fbc52c1ebb0dfd6980a4",
+    "static/index.html": "5721eb180c40e00a734af0e7bb0f6c62c719088455234f326ad7265ff68eac69",
     "static/js/app.js": "f47a2a41d298f05d92d06e02f438ba5df4cbc6f96c87a610774656a73e6d5c51",
     "static/js/demo.js": "5957bd505128ee259eabca034ac18b82d6cf95177e4a0c53fc25391cee3b0c6d",
     "static/logo.png": "e783fa06c715a11035196fda88798915043339edf72040ece3423a6557b1597b"
