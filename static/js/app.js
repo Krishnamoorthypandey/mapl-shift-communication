@@ -578,14 +578,24 @@ function initIntro() {
     document.removeEventListener('keydown', onKey);
     setTimeout(() => el.remove(), 650);
   };
-  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st && st.isConnected) skip(); else go(); } };
   $('#introGo').onclick = go; document.addEventListener('keydown', onKey);
   // count-up of the numbers (workcenters / shifts) after the text has appeared
-  setTimeout(() => $$('#intro [data-count]').forEach(b => {
+  const countUp = () => $$('#intro [data-count]').forEach(b => {
     const n = +b.dataset.count, t0 = performance.now();
     const step = t => { const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
-  }), 1300);
+  });
+  // "go" starts the welcome-page animations; it is added when the logo reveal ends
+  const start = () => { if (el.classList.contains('go')) return; el.classList.add('go'); setTimeout(countUp, 1300); };
+  const st = $('#inSting'); let tA = 0, tB = 0;
+  const skip = () => { clearTimeout(tA); clearTimeout(tB); if (st) st.remove(); start(); };
+  if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) skip();
+  else {
+    tA = setTimeout(() => { st.classList.add('done'); start(); }, 2950);   // the red wipe covers the screen now
+    tB = setTimeout(() => st.remove(), 3600);     // wipes have left the screen
+    st.addEventListener('click', skip);           // tap to skip the logo reveal
+  }
 }
 /** Put the real numbers on the intro once the start-up data has arrived. */
 function introStats() {

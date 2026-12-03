@@ -4,7 +4,7 @@ All notable changes to this project. A change to the program files needs a DCR, 
 
 ## [1.1] – 2026-12-03
 ### Added
-- **Animated welcome screen:** an aircraft-structure blueprint draws itself (fuselage frames, wing ribs, spars, stringers) with a scan line and callouts. One click opens the dashboard; shown once per browser session; workcenter bookmarks skip it.
+- **Animated welcome screen:** opens with a logo reveal (a jet flies across and unveils the Mahindra Aerospace logo with a red trail, then a red wipe; tap to skip). Then an aircraft-structure drawing draws itself (fuselage frames, wing ribs, spars, stringers) with a scan line and callouts. One click opens the dashboard; shown once per browser session; workcenter bookmarks skip it.
 - **Online demo mode** (GitHub Pages): the dashboard runs in the browser and starts empty, so entries can be made live during a demonstration; **Clear demo** wipes them. The plant server is unaffected.
 - **Security layer:** network allow-list, rate limiting, PBKDF2-hashed admin PIN (`--set-pin`), brute-force lock-out, IP-bound admin session tokens, CSRF protection, Content-Security-Policy and other security headers, request size and time limits, static file guard, optional HTTPS.
 - **File integrity (tamper) check** with `--seal`, plus a new **Admin → Security** tab showing alerts, protections and the security log.
