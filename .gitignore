@@ -1,0 +1,35 @@
+# =====================================================================
+# Files that must NEVER be uploaded to GitHub
+# =====================================================================
+
+# Live production records (shift communications, names, audit trail)
+data/
+audit_records/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+
+# Site configuration: holds the hashed admin PIN, network ranges and
+# file-server paths. Each installation keeps its own copy.
+config.json
+config.json.tmp
+
+# HTTPS certificates / private keys issued by IT
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Portable Python runtime (download separately, see static/guide.html 3.2)
+python/
+
+# Python cache, editor and OS files
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project. A change to the program files needs a DCR, a re-seal (`python server.py --seal`) and a QAMS revision in the app.
+
+## [1.1] – 2026-12-03
+### Added
+- **Security layer:** network allow-list, rate limiting, PBKDF2-hashed admin PIN (`--set-pin`), brute-force lock-out, IP-bound admin session tokens, CSRF protection, Content-Security-Policy and other security headers, request size and time limits, static file guard, optional HTTPS.
+- **File integrity (tamper) check** with `--seal`, plus a new **Admin → Security** tab showing alerts, protections and the security log.
+- `config.example.json`. The live `config.json` is now created automatically and kept out of Git.
+- GitHub repository files: README, SECURITY, CHANGELOG, `docs/GITHUB_SETUP.md`, `.gitignore`, `.gitattributes`.
+- Full code comments in `server.py`, `app.js` and `app.css`.
+
+### Changed
+- Flat corporate style: square corners, plain-text labels (no badges or pills), sentence-case lead-in lines above uppercase headlines, text links with an arrow, workcenter tiles with a corner arrow.
+- Corporate look: black menu, banners, section headers and footer; white working areas; colours limited to red, black, grey and white (red = needs attention, black = done); light-red switch blocks (selected priority, active tab, current shift); honeycomb pattern and red diagonal accent.
+- The 16 MAPL workcenters are pre-loaded: Routing Cell, Laser Cutting Cell, Press Brake Cell, Hand Dressing Cell, Manual Deburring & Trimming, Heat Treatment Cell, Stretch Forming Center, Machine Shop, Assembly, Paint Booth, Flat Pattern Inspection, Forming Inspection, NDT Inspection, Assembly Inspection, Stores, RM Stores.
+- Shifts are named **Shift 1 (06:00–14:00), Shift 2 (14:00–22:00) and Shift 3 (22:00–06:00)**. Timings can be edited in Admin.
+- Clean official text interface: no emojis or icon symbols.
+- Font changed to **Calibri**. All small text is now bold and darker for readability on the shop floor.
+- The frontend is split into `index.html`, `css/app.css` and `js/app.js`, with no inline scripts.
+- Company name shown as **MAPL** throughout
+
+## [1.0] – 2026-12-03
+### Added
+- First version: workcenter dashboard, Employee-ID auto name, add new user, automatic date/time/shift, read & understood ticks, search any past date, daily status matrix, admin (workcenters, users, shifts, categories), QAMS doc number and revision history, audit trail, automatic backups and daily CSV records.

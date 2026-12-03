@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPL Digital Shift Communication – Setup & User Guide</title>
+<!-- Copyright (c) 2026 MAPL. Internal use only. -->
+<style>
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:16px;font-weight:500;line-height:1.55;color:#1c2333;max-width:980px;margin:0 auto;padding:24px 22px 60px;background:#fff}
+h1{font-family:inherit;font-size:32px!important;color:#1A1A1C;border-bottom:4px solid #DD052B;padding-bottom:8px;font-size:26px}
+h2{font-family:inherit;letter-spacing:.3px;font-size:21px!important;border-left:6px solid #DD052B;color:#1F1F23;background:#F3F3F5;border-bottom:1px solid #D9D9DE;padding:7px 12px;border-radius:6px;font-size:17px;margin-top:30px}
+h3{color:#1A1A1C;margin:18px 0 6px;font-size:15.5px}
+a{color:#B5001A}
+code,kbd{background:#f1f3f7;padding:1px 6px;border-radius:4px;font-size:13px}
+kbd{border:1px solid #c3cad6}
+pre{background:#f4f6fa;border:1px solid #E2E2E4;padding:10px 12px;border-radius:6px;overflow:auto;font-size:13px;line-height:1.45}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border:1px solid #E2E2E4;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#F4F4F5;color:#1A1A1C}
+.note{background:#FFF0F2;border-left:5px solid #DD052B;padding:9px 12px;border-radius:4px;margin:10px 0}
+.ok{background:#EFEFF2;border-left:5px solid #141417;padding:9px 12px;border-radius:4px;margin:10px 0}
+.toc{columns:2;background:#f4f6fa;padding:12px 12px 12px 30px;border-radius:8px}
+ol li,ul li{margin:3px 0}
+@media print{h2{background:#F3F3F5!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:12px}}
+</style>
+</head>
+<body>
+<img src="logo.png" alt="Mahindra Aerospace" style="height:46px;margin-bottom:6px">
+<h1>MAPL – Digital Shift Communication System<br><small style="font-size:15px;color:#8A8A90">Setup guide (IT / QA) and user guide (supervisors, operators, auditors) · v1.1</small></h1>
+
+<ol class="toc">
+<li><a href="#s1">What this system does</a></li>
+<li><a href="#s2">What is in the folder</a></li>
+<li><a href="#s3">One-time installation on the server PC</a></li>
+<li><a href="#s4">Connect shop-floor PCs / tablets</a></li>
+<li><a href="#s5">Writing a shift communication</a></li>
+<li><a href="#s6">Reading and ticking “Read &amp; understood”</a></li>
+<li><a href="#s7">Searching any past date (audit)</a></li>
+<li><a href="#s8">Daily status</a></li>
+<li><a href="#s9">Admin: workcenters, users, shifts</a></li>
+<li><a href="#s10">QAMS Doc No and revision</a></li>
+<li><a href="#s11">Storage, backup and audit folder</a></li>
+<li><a href="#s12">Moving, restoring, troubleshooting</a></li>
+<li><a href="#s13">Golden rules</a></li>
+<li><a href="#s14">Security protections</a></li>
+</ol>
+
+<h2 id="s1">1. What this system does</h2>
+<ul>
+<li>One shift communication board for <b>all 3 shifts</b> and <b>all workcenters / machines</b>. It runs as a web page on your <b>own company network</b> and needs no internet or cloud.</li>
+<li>Anyone opens the page and <b>clicks the workcenter</b>. They type their <b>Employee ID</b> and the <b>name fills in automatically</b>. A new person adds themselves once.</li>
+<li><b>Date, time and shift are automatic</b>, taken from the server PC clock. Nobody can back-date an entry.</li>
+<li>Below every point there is an <b>“I have read &amp; understood” tick box</b>. Each reader ticks with their ID, and their name and time are stored.</li>
+<li><b>Any past date</b> can be searched by workcenter and shift, then printed or saved as PDF or Excel for audit.</li>
+<li>The <b>QAMS Doc No, Rev No and Rev Date</b> are always shown at the bottom of every screen and printout. A <b>Revise</b> button issues a new revision with history.</li>
+<li>Everything is saved automatically in a database. <b>Backups and one readable Excel (CSV) file per day</b> are copied automatically to the audit folder you choose.</li>
+<li>Entries <b>cannot be edited or deleted</b> (good documentation practice). To correct a point, add an update; an admin can void an entry with a reason. Every action is in the <b>Audit Trail</b>.</li>
+</ul>
+
+<h2 id="s2">2. What is in the folder</h2>
+<table>
+<tr><th>File / folder</th><th>Purpose</th></tr>
+<tr><td><code>START_SERVER.bat</code></td><td>Double-click to start the system on Windows.</td></tr>
+<tr><td><code>server.py</code></td><td>The program (Python, standard library only).</td></tr>
+<tr><td><code>config.example.json</code> → <code>config.json</code></td><td>Settings: port, backup folder, allowed networks, security limits. <code>config.json</code> is created from the example on the first start; edit <code>config.json</code>.</td></tr>
+<tr><td><code>static/css/app.css</code>, <code>static/js/app.js</code></td><td>Look and behaviour of the screens.</td></tr>
+<tr><td><code>integrity.json</code></td><td>Sealed fingerprints of the program files, used by the tamper check (see section 14).</td></tr>
+<tr><td><code>static/index.html</code></td><td>The dashboard screens.</td></tr>
+<tr><td><code>static/logo.png</code>, <code>static/fonts/</code></td><td>Logo shown in the header and the fonts, all stored locally so nothing loads from the internet. To change the logo, replace <code>logo.png</code> with a file of the same name.</td></tr>
+<tr><td><code>static/guide.html</code></td><td>This guide (also opens from the <b>Help</b> button).</td></tr>
+<tr><td><code>data/</code></td><td>Created on first start. Holds <code>mapl_shiftcomm.db</code> (the master database) and <code>security.log</code>. <b>Never delete it.</b></td></tr>
+<tr><td><code>audit_records/</code></td><td>Default backup and audit folder. Point it to the file server (see section 11).</td></tr>
+</table>
+
+<h2 id="s3">3. One-time installation on the server PC (IT / QA, about 20 minutes)</h2>
+<h3>3.1 Choose the server PC</h3>
+<p>Choose one PC that stays <b>ON 24×7</b> (all three shifts) and is connected to the plant LAN. A small server or the QA/office desktop works well. All other PCs only need a web browser.</p>
+
+<h3>3.2 Install Python 3 (needed only on this one PC)</h3>
+<ol>
+<li>Get the Windows installer for <b>Python 3.8 or newer</b> from IT, or download it on an internet PC from python.org and bring it on a USB stick or through the software centre.</li>
+<li>Run it and tick <b>“Add python.exe to PATH”</b>, then click <i>Install Now</i>. No other packages are needed: the app uses only built-in Python.</li>
+<li><i>If installing software is blocked:</i> ask IT to install it. Alternatively, use the <b>“Windows embeddable package (64-bit)” zip</b> from python.org, which needs no admin rights. Unzip it into a sub-folder named <code>python</code> inside this folder (so that <code>python\python.exe</code> exists). <code>START_SERVER.bat</code> finds it automatically.</li>
+</ol>
+
+<h3>3.3 Copy the folder</h3>
+<p>Copy the whole <code>MAPL_ShiftComm</code> folder to a fixed place, for example <code>D:\MAPL_ShiftComm</code>. Do not use the Desktop or Downloads.</p>
+
+<h3>3.4 Start once, then set the PIN and settings</h3>
+<ol>
+<li>Double-click <code>START_SERVER.bat</code> once. This creates <code>config.json</code>, then close the window again.</li>
+<li>Set a private admin PIN. In the folder, type <code>cmd</code> in the address bar, press Enter, and run:
+<pre>python server.py --set-pin</pre>
+The PIN is stored only as a secure hash. The factory PIN <code>MAPL@123</code> must not stay in use.</li>
+<li>Open <code>config.json</code> in Notepad and set at least:
+<pre>"backup_dir": "//MAPL-FS01/Quality/ShiftComm_Audit",   &lt;-- audit folder on the file server
+"allowed_networks": ["127.0.0.0/8", "10.20.0.0/16"]       &lt;-- plant subnet only (ask IT)</pre></li>
+<li>Seal the approved program files so the tamper check is active:
+<pre>python server.py --seal</pre></li>
+</ol>
+<div class="note">Write network paths with <b>forward slashes</b> (<code>//server/share/folder</code>). The server PC's Windows account must have write access to that folder. All security settings are explained in <code>SECURITY.md</code>.</div>
+
+<h3>3.5 Start it</h3>
+<ol>
+<li>Double-click <code>START_SERVER.bat</code>. A black window opens and shows two addresses, for example:
+<pre>On this PC         : http://localhost:8080
+From other PCs     : http://10.20.30.40:8080</pre></li>
+<li>The browser opens the dashboard. <b>Minimise the black window, but do not close it.</b> Closing it stops the system.</li>
+<li>On first start Windows may ask about the firewall. Click <b>Allow access</b> on <i>Private/Domain</i> networks. If no prompt appears and other PCs cannot connect, ask IT to allow <b>inbound TCP port 8080</b> for this PC.</li>
+</ol>
+
+<h3>3.6 Make it start automatically (recommended)</h3>
+<ol>
+<li>Open <b>Task Scheduler</b> and choose <b>Create Task…</b>. Name it <i>MAPL Shift Communication</i>.</li>
+<li><i>General</i> tab: tick “Run whether user is logged on or not” and “Run with highest privileges”.</li>
+<li><i>Triggers</i> tab: <b>New → At startup</b>.</li>
+<li><i>Actions</i> tab: <b>New → Start a program</b>. Set Program to the full path of <code>START_SERVER.bat</code> and “Start in” to the folder path.</li>
+<li><i>Settings</i> tab: untick “Stop the task if it runs longer than…”.</li>
+</ol>
+<p>Ask IT for a <b>fixed IP</b> or a DNS name (for example <code>http://mapl-shiftcomm:8080</code>) so the address never changes.</p>
+
+<h3>3.7 First-time configuration (Admin, about 10 minutes)</h3>
+<ol>
+<li>Open <b>Admin</b> and enter the PIN.</li>
+<li><b>Workcenters</b> tab: the 16 MAPL workcenters are pre-loaded (Routing Cell … RM Stores). Check the codes and areas, and add or remove workcenters if needed.</li>
+<li><b>Shifts &amp; Categories</b> tab: set your real shift timings and adjust the categories.</li>
+<li><b>QAMS Doc Control</b> tab: under “First-time setup”, enter the <b>Doc No allotted by QA</b> and click <i>Correct Doc No</i>. Rev 00 stays as the initial issue.</li>
+<li>Optional: add users in advance in the <b>Users</b> tab. Otherwise people add themselves the first time they type their ID.</li>
+</ol>
+
+<h2 id="s4">4. Connect shop-floor PCs / tablets</h2>
+<ul>
+<li>On any PC, tablet or kiosk on the network, open Edge or Chrome, go to <code>http://&lt;server-IP&gt;:8080</code> and <b>bookmark it</b> or make a desktop shortcut.</li>
+<li><b>Machine terminal:</b> to open one workcenter directly, bookmark <code>http://&lt;server-IP&gt;:8080/#/wc/WC-01</code> (use that workcenter's code).</li>
+<li>Nothing is installed on these PCs, and they need no internet.</li>
+</ul>
+
+<h2 id="s5">5. Writing a shift communication (supervisor / in-charge)</h2>
+<ol>
+<li>On the home screen, click your <b>workcenter / machine</b> tile. A red tile means nothing has been written yet in this shift.</li>
+<li><b>Step 1 – Employee ID:</b> type your ID. Your name appears automatically.<br>
+ If the ID is not found, a yellow box appears. Type your name and designation and click <b>Add new user</b>. You do this only once.</li>
+<li>Date, time and shift are filled automatically at the top.</li>
+<li><b>Step 2:</b> choose the <b>Category</b> and <b>Priority</b>, then type the <b>communication</b> (one point per entry). Add <i>Action by</i> and <i>Target date</i> if needed.</li>
+<li>Click <b>Save Communication</b>. You get a reference number (for example Ref #125). Add the next point the same way.</li>
+</ol>
+<div class="note"><b>Night shift (Shift 3):</b> entries made after midnight are recorded automatically under the date on which Shift 3 <b>started</b>. This keeps a night shift together as one record.</div>
+
+<h2 id="s6">6. Reading and ticking “Read &amp; understood” (everyone)</h2>
+<ol>
+<li>Open your workcenter. The screen shows the <b>current shift</b>, the <b>previous shift (handover)</b> and the shift before that.</li>
+<li>Read each point, then click <b>I have read &amp; understood</b> under it. Type your Employee ID, check that your name appears, and click <b>Confirm</b>.</li>
+<li>Your name, ID and time now show under that point. You can tick each point only once.</li>
+<li>To acknowledge everything shown in one go, use <b>I have read ALL points shown</b>.</li>
+<li>To give an update or close a point, click <b>Add update / Close point</b>, type the remark and change the status. The original text is never changed.</li>
+</ol>
+
+<h2 id="s7">7. Searching any past date (review / audit)</h2>
+<ol>
+<li>Click <b>Search / History</b>.</li>
+<li>Choose the <b>date</b>, or a date range of up to 92 days. Optionally filter by <b>workcenter</b>, <b>shift</b> or a <b>keyword</b> such as a part number, name or category.</li>
+<li>Click <b>Search</b>. You see every point, who wrote it, every update and <b>who read it and when</b>.</li>
+<li><b>Print / Save as PDF</b> gives a formatted copy for the auditor, with the QAMS Doc No and Rev on every page. Choose “Save as PDF” as the printer.</li>
+<li><b>Download Excel (CSV)</b> gives the same data as a file that opens in Excel.</li>
+</ol>
+
+<h2 id="s8">8. Daily status (managers / QA)</h2>
+<p><b>Daily Status</b> shows, for any date, a matrix of workcenters against Shift 1 / 2 / 3:
+black = updated (with number of points and readers), red = not updated, grey = shift not started yet. Click a black cell to open that record.</p>
+
+<h2 id="s9">9. Admin: workcenters, users, shifts (PIN protected)</h2>
+<table>
+<tr><th>Task</th><th>Where / how</th></tr>
+<tr><td>Add a workcenter / machine</td><td>Admin → Workcenters → enter code, name and area → <b>Add</b>. It appears on all screens immediately.</td></tr>
+<tr><td>Remove a workcenter</td><td><b>Remove</b> hides it from the screens and <b>keeps its records</b>; <b>Restore</b> brings it back. <b>Delete</b> is possible only when it has no records.</td></tr>
+<tr><td>Rename / reorder</td><td><b>Edit</b>: code, name, area and display order. Old records keep the name they were written with.</td></tr>
+<tr><td>Users</td><td>Add, edit, or <b>Deactivate</b> people who left. Never delete them; old records keep their name.</td></tr>
+<tr><td>Shift timings / categories</td><td>Admin → Shifts &amp; Categories.</td></tr>
+<tr><td>Void a wrong entry</td><td>While logged in as admin, open Search / History; a <b>Void</b> button appears for each entry. Give a reason. The entry stays visible, struck through.</td></tr>
+<tr><td>Audit trail</td><td>Admin → Audit Trail: every action with time, employee and PC address.</td></tr>
+<tr><td>Change admin PIN</td><td>On the server PC run <code>python server.py --set-pin</code>, then restart the server.</td></tr>
+</table>
+
+<h2 id="s10">10. QAMS Doc No and revision control</h2>
+<p>The footer of every screen and printout shows: <b>QAMS Doc No | Rev No | Rev Date | Title</b>. It updates everywhere as soon as a revision is issued.</p>
+<table>
+<tr><th>Revision REQUIRED</th><th>NO revision needed</th></tr>
+<tr><td>Workcenters added or removed · categories changed · shift timings changed · screen fields, format or title changed · software (server.py / index.html) updated</td><td>Daily communication entries · read ticks · updates and closures · adding or deactivating users</td></tr>
+</table>
+<h3>How to revise</h3>
+<ol>
+<li>Raise the change as per the MAPL document control procedure (DCR) and get QA approval.</li>
+<li>Make the change, for example add the workcenter.</li>
+<li>Click <b>Revise / Doc Control</b> in the footer (admin PIN). Fill in <i>Description of change</i>, <i>Reason / DCR No.</i>, <i>Changed by</i> and <i>Approved by</i>, then click <b>Issue Rev 01</b> (the number increases automatically).</li>
+<li>The new Rev No and date appear in the footer. The <b>Revision History</b> table keeps every revision permanently.</li>
+<li>If QA allots a new document number, change it in the same form. To fix a typo or set the number the first time, use <b>Correct Doc No</b>; this creates no new revision, but it is still logged.</li>
+</ol>
+
+<h2 id="s11">11. Storage, backup and the audit folder</h2>
+<p><b>You do not need to save anything manually.</b> Every entry is written to the database the moment you click Save.</p>
+<pre>MAPL_ShiftComm\data\mapl_shiftcomm.db              ← master database (live)
+
+&lt;backup_dir&gt;\                                        ← e.g. //MAPL-FS01/Quality/ShiftComm_Audit
+   database_backups\mapl_shiftcomm_2026-12-03.db    ← full copy, one per day, refreshed every hour
+   daily_records\2026\12\2026-12-03_MAPL_Shift_Communication.csv
+                                                     ← one readable file per day (opens in Excel):
+                                                       every point, who wrote it, who read it, updates</pre>
+<ul>
+<li>A backup runs <b>at start, every 60 minutes</b> (set in <code>config.json</code>), <b>when the server is stopped</b>, and on demand with <b>Admin → Backup → Backup now</b>.</li>
+<li><b>Recommended:</b> set <code>backup_dir</code> to a folder on the <b>company file server</b> that IT already backs up. Then records survive even if the server PC fails.</li>
+<li>Give staff <b>read-only</b> access to that folder and QA/IT write access. Keep records for the period required by the MAPL Control of Records procedure and your customer requirements.</li>
+<li>For an audit, use <b>Search / History</b> (live), or open the CSV file of the date from <code>daily_records</code>, or print or save the search result as PDF.</li>
+</ul>
+<div class="ok">Do <b>not</b> put the live <code>data</code> folder itself on a network share. SQLite needs a local disk. Only the backup folder goes on the network.</div>
+
+<h2 id="s12">12. Moving, restoring, troubleshooting</h2>
+<table>
+<tr><th>Situation</th><th>What to do</th></tr>
+<tr><td>Move to a new server PC</td><td>Stop the server (Ctrl+C in the black window), copy the whole folder including <code>data</code> to the new PC, install Python and start it. Update bookmarks if the IP changed.</td></tr>
+<tr><td>Restore from backup</td><td>Stop the server, copy <code>database_backups\mapl_shiftcomm_&lt;date&gt;.db</code> to <code>data\mapl_shiftcomm.db</code> (keep a copy of the old file), then start the server.</td></tr>
+<tr><td>Page does not open on other PCs</td><td>Is the server PC on, and is the black window running? Is the IP correct? Is the firewall port 8080 allowed? Try <code>http://localhost:8080</code> on the server PC itself.</td></tr>
+<tr><td>“Port in use” when starting</td><td>Another program uses 8080. Change <code>"port"</code> (for example to 8090) in <code>config.json</code> and restart.</td></tr>
+<tr><td>Wrong date / time / shift</td><td>All times come from the <b>server PC clock</b>. Ask IT to correct it and enable automatic time sync.</td></tr>
+<tr><td>Forgot admin PIN / PC locked</td><td>On the server PC run <code>python server.py --set-pin</code> and restart. A PC locked after wrong PINs unlocks by itself after the lock-out time (default 15 minutes).</td></tr>
+<tr><td>“Access denied: this PC's network is not allowed”</td><td>The PC's address is outside <code>allowed_networks</code> in <code>config.json</code>. Ask IT for the correct subnet, add it, and restart.</td></tr>
+<tr><td>Backup warning in Admin → Backup</td><td>The server PC cannot write to <code>backup_dir</code> (path or permission). A CSV that is open in Excel also cannot be overwritten; it is retried at the next run.</td></tr>
+</table>
+
+<h2 id="s13">13. Golden rules</h2>
+<ol>
+<li>Always type <b>your own</b> Employee ID. Your ID is your signature.</li>
+<li>Write <b>one point per entry</b>, specific and clear (what, where, action, by whom).</li>
+<li>Read every point of the previous shift <b>before</b> starting work, and tick it.</li>
+<li>Never close the black server window. Never delete the <code>data</code> folder.</li>
+<li>Any change to workcenters, timings, categories or format needs a <b>QAMS revision</b>.</li>
+</ol>
+<h2 id="s14">14. Security protections</h2>
+<ul>
+<li><b>Only the plant network</b> can open the system (<code>allowed_networks</code>). Add the Windows Firewall rule given in <code>SECURITY.md</code>.</li>
+<li>The <b>admin PIN is stored only as a hash</b>. After 5 wrong PINs, that PC is locked for 15 minutes. An admin is logged out after 30 minutes without activity.</li>
+<li>Too many requests from one PC are refused automatically (protection against scripts and flooding).</li>
+<li>Every write is checked for a genuine application header, which blocks forged requests from other web pages.</li>
+<li><b>Tamper check:</b> every program file is fingerprinted with <code>python server.py --seal</code>. Any unapproved change raises an alert in <b>Admin → Security</b>, the audit trail and <code>data/security.log</code>.</li>
+<li>Optional <b>HTTPS</b> with a certificate from IT (<code>https_certfile</code> / <code>https_keyfile</code>).</li>
+<li>These protections add to the company antivirus and firewall; they do not replace them. Keep the antivirus active on the server PC.</li>
+</ul>
+</body>
+</html>

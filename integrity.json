@@ -1,0 +1,14 @@
+{
+  "app_version": "1.1",
+  "sealed_at": "2026-12-03 06:52:19",
+  "files": {
+    "START_SERVER.bat": "b18ac361b350e869809532ba16e1b209e83167a6bedb40da03421114ea3b0d91",
+    "server.py": "fc1c8aa547361ae79a65d428cf3858438e7d0a86f11babddbecf018549e0c86e",
+    "start_server.sh": "b0a54ac5c6d19dabf2c1cdc2ffe7c1bfcecc3b841c564af505e1aed6bcdbb288",
+    "static/css/app.css": "3fe16c0eaae78f784ee7e06ae0df2d275a8c883d1e59b81dc501c9c67467f491",
+    "static/guide.html": "1fbfe25202296e5691eb3084b5a4e9068946e5864d66c017e13ea1fed7c06935",
+    "static/index.html": "35060e2be50e7e06793c2062c222148fb18cf136bee0842398807f3339f4c237",
+    "static/js/app.js": "a3378fbb47f60ad5c375577901b9b84c733522ef69e77b61e8e2217e32f6b389",
+    "static/logo.png": "e783fa06c715a11035196fda88798915043339edf72040ece3423a6557b1597b"
+  }
+}

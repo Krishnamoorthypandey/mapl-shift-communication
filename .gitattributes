@@ -1,0 +1,6 @@
+# Keep line endings correct for each platform
+* text=auto
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.png binary
+*.ico binary

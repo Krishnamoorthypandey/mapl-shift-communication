@@ -1,0 +1,18 @@
+{
+  "_help": "Template. On first start the server copies this file to config.json (not stored in Git). Edit config.json on the server PC, then restart. See SECURITY.md.",
+  "port": 8080,
+  "admin_pin": "MAPL@123",
+  "admin_pin_hash": "",
+  "backup_dir": "audit_records",
+  "backup_every_minutes": 60,
+  "company_name": "MAPL",
+  "app_title": "Digital Shift Communication",
+  "allowed_networks": ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+  "rate_limit_per_minute": 600,
+  "write_limit_per_minute": 60,
+  "max_failed_logins": 5,
+  "lockout_minutes": 15,
+  "admin_session_minutes": 30,
+  "https_certfile": "",
+  "https_keyfile": ""
+}

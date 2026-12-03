@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  MAPL - Digital Shift Communication                       static/index.html
+  Copyright (c) 2026 MAPL. Internal use only.
+  ---------------------------------------------------------------------------
+  Page skeleton only. All screens are drawn by static/js/app.js into <main>.
+  Styles live in static/css/app.css. There is deliberately NO inline script
+  or inline event handler (onclick=...) so the server's Content-Security-
+  Policy can block any injected script.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPL – Digital Shift Communication</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- HEADER: logo + title + live clock (top), menu (below) -->
+<header class="top">
+  <!-- thin black strip: who owns the system and its control status -->
+  <div class="topstrip"><span><b>MAPL</b> · Bengaluru · Shift Communication System</span><span>Internal use only · QAMS controlled document</span></div>
+  <div class="brandbar">
+    <a class="brand" href="#/">
+      <img class="logo" id="logo" src="logo.png" alt="Mahindra Aerospace">
+      <span class="bsep"></span>
+      <span class="btitle"><b>Shift</b> Communication<small id="appTitle">MAPL · Bengaluru</small></span>
+    </a>
+    <div class="hdr-r">
+      <!-- server time + current shift, updated every second by app.js -->
+      <div class="clock">
+        <div><span id="clkDate"></span><b id="clkTime">--:--:--</b></div>
+        <div class="shiftb"><span id="clkShift"></span> · <span id="clkSd"></span></div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav"><div class="ni">
+    <a href="#/" data-v="home">Workcenters</a>
+    <a href="#/history" data-v="history">Search / History</a>
+    <a href="#/status" data-v="status">Daily Status</a>
+    <a href="#/admin" data-v="admin">Admin</a>
+    <a href="/guide" target="_blank" rel="noopener">Help</a>
+  </div></nav>
+</header>
+
+<!-- MAIN: the active screen is rendered here -->
+<main id="app"><div class="loading">Connecting to MAPL server…</div></main>
+
+<!-- FOOTER: QAMS document control, always visible and printed on every page -->
+<footer class="qams">
+  <div class="q">QAMS Doc No: <b id="fDoc">—</b><span class="sep">|</span>Rev No: <b id="fRev">—</b><span class="sep">|</span>Rev Date: <b id="fRevD">—</b><span class="sep">|</span><span id="fTitle"></span></div>
+  <span class="ctl">Controlled document – printed copy is uncontrolled</span>
+  <a class="btn sm primary noprint" href="#/admin/doc">Revise / Doc Control</a>
+</footer>
+
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
