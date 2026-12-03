@@ -7,6 +7,8 @@ This app replaces the paper shift-communication register. It covers all three sh
 **Live demo (sample data, runs in your browser):** https://krishnamoorthypandey.github.io/mapl-shift-communication/  
 Admin PIN in the demo: `demo`. Each visitor gets a private copy of the sample data; use **Reset demo** in the top strip to start again.
 
+![Welcome screen](docs/screenshots/welcome.png)
+
 ![Home screen](docs/screenshots/home.png)
 
 ---

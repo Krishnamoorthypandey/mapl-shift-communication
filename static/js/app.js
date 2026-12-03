@@ -25,7 +25,7 @@
    CODE MAP
      1 helpers  2 API client  3 toast/modal  4 clock  5 boot/footer
      6 Employee-ID field  7 router  8 home  9 workcenter  10 history
-     11 daily status  12 admin  13 start
+     11 daily status  12 admin  14 intro screen  13 start
    ============================================================================= */
 'use strict';
 
@@ -49,8 +49,6 @@ const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 /** '1' -> 'Shift 1 (06:00–14:00)' using the timings set in Admin */
 const shiftLbl = code => { const s = (BOOT && BOOT.shifts.find(x => x.code === code)) || {}; return s.start ? `Shift ${code} (${s.start}–${s.end})` : `Shift ${code}`; };
 /** Next QAMS revision number: '00' -> '01' */
-/** Short label for the shift dots on tiles: numeric codes become 'S1', 'S2', 'S3'. */
-const dotLbl = code => /^\d+$/.test(code) ? 'S' + code : code;
 const nextRev = r => isNaN(+r) ? r + '-1' : String(+r + 1).padStart(2, '0');
 
 /* ---------- 2. API CLIENT ----------
@@ -114,6 +112,7 @@ function paintClock() {
   $('#clkTime').textContent = t;
   $('#clkDate').textContent = `${p(d.getDate())}-${MON[d.getMonth()]}-${d.getFullYear()}`;
   $$('.liveTime').forEach(e => e.textContent = t);                 // any "auto time" box on screen
+  const ic = document.getElementById('introClock'); if (ic) ic.textContent = `${p(d.getDate())}-${MON[d.getMonth()]}-${d.getFullYear()}  ${t}`;
   if (CLK) {
     $('#clkShift').textContent = shiftLbl(CLK.shift);
     $('#clkSd').textContent = 'Shift date ' + fd(CLK.shift_date);
@@ -215,13 +214,12 @@ async function vHome(app) {
   // live filter of tiles while typing
   $('#wcSearch').oninput = e => { const k = e.target.value.toLowerCase(); $$('.tile').forEach(t => t.classList.toggle('hidden', !t.dataset.k.includes(k))); };
 }
-/** One workcenter tile; the S1 / S2 / S3 dots show which shifts of today are updated. */
+/** One workcenter tile: code, name, status of the current shift and a corner arrow. */
 function tile(w, cur) {
   const s = w.shifts[cur] || {}, ok = s.points > 0;
-  const dots = BOOT.shifts.map(sh => { const x = w.shifts[sh.code] || {}; return `<span class="dot ${x.points ? 'g' : ''} ${sh.code === cur ? 'cur' : ''}" title="Shift ${sh.code}">${dotLbl(sh.code)}${x.points ? ' · ' + x.points : ''}</span>`; }).join('');
   return `<a class="tile ${ok ? 'ok' : 'pending'}" href="#/wc/${w.id}" data-k="${esc((w.code + ' ' + w.name + ' ' + w.area).toLowerCase())}">
-    <div class="tcode">${esc(w.code)}</div><div class="tname">${esc(w.name)}</div><div class="tarea">${esc(w.area || '')}</div>
-    <div class="tstat">${ok ? `Updated · ${s.points} point(s) · ${s.acks || 0} read tick(s)` : 'Not updated this shift'}</div><div class="dots">${dots}</div><span class="go" aria-hidden="true"></span></a>`;
+    <div class="tcode">${esc(w.code)}</div><div class="tname">${esc(w.name)}</div>
+    <div class="tstat">${ok ? `Updated · ${s.points} point${s.points > 1 ? 's' : ''} · ${s.acks || 0} read` : 'Not updated this shift'}</div><span class="go" aria-hidden="true"></span></a>`;
 }
 
 /* ---------- 9. WORKCENTER SCREEN ----------
@@ -234,7 +232,7 @@ async function vWC(app, key) {
   syncClock(await api('/api/clock'));
   let pri = 'Medium', FEED = [];
   app.innerHTML = `<div class="crumb noprint"><a href="#/">← All workcenters</a></div>
-  <div class="wchead"><div><div class="wccode">${esc(wc.code)}${wc.area ? ' · ' + esc(wc.area) : ''}</div><h2>${esc(wc.name)}</h2><div class="muted">Write the shift communication or confirm you have read it</div></div>
+  <div class="wchead"><div><div class="wccode">${esc(wc.code)}</div><h2>${esc(wc.name)}</h2><div class="muted">Write the shift communication or confirm you have read it</div></div>
     <div class="autobox"><div><label>Date (auto)</label><b class="liveSd">${fd(CLK.shift_date)}</b></div><div><label>Time (auto)</label><b class="liveTime"></b></div><div><label>Shift (auto)</label><b class="liveShift">${esc(shiftLbl(CLK.shift))}</b></div></div></div>
   <div class="cols">
     <section class="card form"><h3>New Shift Communication</h3>
@@ -534,10 +532,42 @@ async function aSecurity(box) {
     <div class="card"><h3>Security log (latest 100)</h3><pre>${esc(s.log.join('\n') || 'No security events.')}</pre></div></div>`;
 }
 
+/* ---------- 14. INTRO / WELCOME SCREEN ----------
+   Shown once per browser session when the app opens on the home screen.
+   Workcenter bookmarks (#/wc/...) skip it, so machine terminals open directly.
+   One click on "Enter dashboard" (or Enter / Space) fades it out. */
+function initIntro() {
+  const el = $('#intro'); if (!el) return;
+  if (sessionStorage.getItem('mapl_intro_seen') || (location.hash && location.hash !== '#/')) { el.remove(); return; }
+  el.classList.remove('hidden'); document.body.classList.add('intro-on');
+  const go = () => {
+    sessionStorage.setItem('mapl_intro_seen', '1');
+    el.classList.add('leave'); document.body.classList.remove('intro-on');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => el.remove(), 650);
+  };
+  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  $('#introGo').onclick = go; document.addEventListener('keydown', onKey);
+  // count-up of the numbers (workcenters / shifts) after the text has appeared
+  setTimeout(() => $$('#intro [data-count]').forEach(b => {
+    const n = +b.dataset.count, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), 1300);
+}
+/** Put the real numbers on the intro once the start-up data has arrived. */
+function introStats() {
+  if (!BOOT) return;
+  const wc = $('#inWc'), sh = $('#inSh');
+  if (wc) { wc.dataset.count = BOOT.workcenters.length; if (wc.textContent !== '0') wc.textContent = BOOT.workcenters.length; }
+  if (sh) { sh.dataset.count = BOOT.shifts.length; if (sh.textContent !== '0') sh.textContent = BOOT.shifts.length; }
+}
+
 /* ---------- 13. START ---------- */
 $('#logo').addEventListener('error', e => { e.target.style.display = 'none'; });   // hide if logo.png is missing
+initIntro();                                                                        // welcome screen first
 (async () => {
-  try { await loadBoot(); }
+  try { await loadBoot(); introStats(); }
   catch (e) { $('#app').innerHTML = `<div class="card error">${esc(e.message)}</div>`; return; }
   window.addEventListener('hashchange', render);
   render();
