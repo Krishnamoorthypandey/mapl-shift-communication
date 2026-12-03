@@ -18,7 +18,7 @@ Admin PIN in the demo: `demo`. The demo opens with the 16 workcenters and no ent
 | Need | How the system handles it |
 |---|---|
 | Vertical sliding home page | Five full-screen sections slide up and down (mouse wheel, swipe, arrow keys or the markers on the right): Welcome, Open a workcenter, Today at a glance, Search past records, How it works. |
-| Zoom into the material | Section backgrounds go one level deeper as you slide down: 01 surface finish (machined skin), 02 microstructure (alloy grains under a microscope), 03 crystal lattice, 04 unit cell (rotating 3D cube of atoms), 05 atom. Each level zooms in from a blur; a "Level NN" note shows the depth. |
+| Zoom into the material | Section backgrounds go one level deeper as you slide down: 01 surface finish (machined skin), 02 microstructure (alloy grains under a microscope), 03 crystal lattice, 04 unit cell (rotating 3D cube of atoms), 05 atom. Each level zooms in when its section opens. |
 | Animated craft in every section | Each section has its own line-drawn craft (airliner, helicopter, fighter, twin-turboprop transport, UAV) that draws itself, explodes into its named parts and reassembles, over a radar, rotor disk, dimension lines or flight path, on an isogrid lattice background. Work pages show the same crafts faintly in the corner. |
 | One board for all shifts and workcenters | The "Open a workcenter" section has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
 | Who is writing | The person types their **Employee ID** and the **name fills in automatically**. A new person adds themselves once, on the same screen. |

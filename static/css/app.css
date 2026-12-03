@@ -308,8 +308,7 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .s-white{background:#fff}
 /* backgrounds: a zoom into the material, one level per section -
      01 surface finish -> 02 microstructure -> 03 crystal lattice -> 04 unit cell -> 05 atom.
-   Each level zooms in out of a blur when its section becomes active, and the
-   "Level NN" note in the bottom-left corner says how deep you are.
+   Each level zooms in when its section becomes active.
    (--lat-d / --lat-l: the isogrid panel lattice used behind the work pages.) */
 :root{--lat-d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.03)' stroke='rgba(255,255,255,0.11)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(255,61,94,0.45)'/%3E%3C/svg%3E");--lat-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='207.846' viewBox='0 0 120 207.846'%3E%3Cpath d='M0 0H120M0 103.923H120M0 207.846H120M0 0L60 103.923L120 207.846M120 0L60 103.923L0 207.846' fill='none' stroke='rgba(20,20,23,0.07)' stroke-width='2.4'/%3E%3Ccircle cx='0' cy='0' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='0' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='120' cy='0' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='0' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='60' cy='103.923' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='60' cy='103.923' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='0' cy='207.846' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='207.846' r='2' fill='rgba(221,5,43,0.4)'/%3E%3Ccircle cx='120' cy='207.846' r='7.5' fill='rgba(255,255,255,0.6)' stroke='rgba(20,20,23,0.12)' stroke-width='1.6'/%3E%3Ccircle cx='120' cy='207.846' r='2' fill='rgba(221,5,43,0.4)'/%3E%3C/svg%3E")}
 .lat-box{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -349,7 +348,6 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .uc-rot .ed.x{width:var(--s);height:2px;left:calc(var(--s) / -2);top:-1px;transform:translate3d(0,var(--y),var(--z)) rotateX(var(--r,0deg))}
 .uc-rot .ed.y{width:2px;height:var(--s);left:-1px;top:calc(var(--s) / -2);transform:translate3d(var(--x),0,var(--z)) rotateY(var(--r,0deg))}
 .uc-rot .ed.z{width:var(--s);height:2px;left:calc(var(--s) / -2);top:-1px;transform:translate3d(var(--x),var(--y),0) rotateY(90deg) rotateX(var(--r,0deg))}
-.uc-rot .dim{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--red);transform:translate3d(-30px,calc(var(--s) / 2 + 22px),calc(var(--s) / 2))}
 /* 05 atom: aluminium, 13 electrons in shells 2-8-3 */
 .atom .a{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Ccircle cx='45' cy='45' r='1.4' fill='rgba(20,20,23,0.12)'/%3E%3Ccircle cx='0' cy='0' r='1' fill='rgba(20,20,23,0.08)'/%3E%3Ccircle cx='90' cy='0' r='1' fill='rgba(20,20,23,0.08)'/%3E%3Ccircle cx='0' cy='90' r='1' fill='rgba(20,20,23,0.08)'/%3E%3Ccircle cx='90' cy='90' r='1' fill='rgba(20,20,23,0.08)'/%3E%3C/svg%3E") 0 0/90px 90px}
 .atomv{position:absolute;left:73%;top:50%;width:min(74vh,640px);height:min(74vh,640px);transform:translate(-50%,-50%);opacity:.34}
@@ -358,14 +356,6 @@ body.vs-on main{max-width:none;margin:0;padding:0}
 .atomv .el{fill:var(--red)}
 .atomv .nu{fill:var(--ink)}.atomv .nu.p{fill:var(--red)}
 .atomv .glow{fill:url(#atGlow)}
-/* "Level NN" note */
-.zm{position:absolute;left:48px;bottom:12px;z-index:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.zm b{color:var(--red-on-dark)}
-.zm span{text-transform:none;letter-spacing:.3px;opacity:.8}
-.lat-box.l .zm{color:rgba(20,20,23,.6)}
-.lat-box.l .zm b{color:var(--red)}
-.zm em{display:inline-flex;flex-direction:column;align-items:center;font-style:normal;letter-spacing:.5px}
-.zm em::before{content:'';width:64px;height:4px;background:currentColor;margin-bottom:2px}
 .vs-sec>.vs-in,.vs-sec>.vs-cue{z-index:2}
 /* section heading */
 .vs-eye{font-size:15px;font-weight:700;color:var(--red);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
@@ -625,7 +615,6 @@ body.vs-on .pg-art{display:none}
   .hf-note{font-size:13px;margin-top:12px}
   .vs-top{right:34px;bottom:8px;font-size:12px}
   .pg-art{width:90vw;opacity:.09}
-  .zm{left:16px;bottom:6px;font-size:10.5px}.zm span,.zm em{display:none}
   .ucell{left:72%;top:20%;--s:150px;opacity:.15}.atomv{left:72%;top:22%;width:300px;height:300px;opacity:.2}
   .xtal .lyr{opacity:.55}
 }

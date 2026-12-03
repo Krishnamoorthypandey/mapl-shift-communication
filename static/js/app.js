@@ -205,21 +205,14 @@ function pageArt(view) {
   d.append($('#' + t).content.cloneNode(true)); document.body.append(d);
 }
 
-/* Section backgrounds: a zoom into the material, one level per section.
+/* Section backgrounds: a zoom into the material, one level per section -
+   surface finish, microstructure, crystal lattice, unit cell, atom.
    layer(kind, light) returns the background markup for a section. */
-const ZOOM = {
-  surf:  ['01', 'Surface finish', 'Machined skin &middot; Ra 0.8 &micro;m &middot; 1&times;'],
-  micro: ['02', 'Microstructure', 'Alloy grains &middot; 500&times;', '50 &micro;m'],
-  xtal:  ['03', 'Crystal lattice', 'Face-centred cubic &middot; 10,000,000&times;'],
-  cell:  ['04', 'Unit cell', 'FCC &middot; a = 4.05 &Aring;'],
-  atom:  ['05', 'Atom', 'Aluminium &middot; Z = 13 &middot; shells 2-8-3']
-};
 const MOVING = { surf: ['', 'mv', ''], micro: ['mv', '', ''], xtal: ['mv', 'mv', ''], cell: ['', '', ''], atom: ['', '', ''] };
 function layer(kind, light) {
-  const z = ZOOM[kind], m = MOVING[kind];
+  const m = MOVING[kind];
   const extra = kind === 'cell' ? unitCell() : kind === 'atom' ? atomArt() : '';
-  return `<div class="lat-box ${kind}${light ? ' l' : ''}"><div class="lyr"><i class="a ${m[0]}"></i><i class="b ${m[1]}"></i><i class="c ${m[2]}"></i>${extra}</div>
-    <div class="zm"><b>Level ${z[0]}</b>${z[1]}<span>${z[2]}</span>${z[3] ? `<em>${z[3]}</em>` : ''}</div></div>`;
+  return `<div class="lat-box ${kind}${light ? ' l' : ''}"><div class="lyr"><i class="a ${m[0]}"></i><i class="b ${m[1]}"></i><i class="c ${m[2]}"></i>${extra}</div></div>`;
 }
 /** One face-centred cubic unit cell in 3D: 8 corner atoms, 6 face atoms (red), 12 edges. */
 function unitCell() {
@@ -232,7 +225,7 @@ function unitCell() {
   v.forEach(p => v.forEach(q => ['0deg', '90deg'].forEach(r => {
     e += `<i class="ed x" style="--y:${p};--z:${q};--r:${r}"></i><i class="ed y" style="--x:${p};--z:${q};--r:${r}"></i><i class="ed z" style="--x:${p};--y:${q};--r:${r}"></i>`;
   })));
-  return `<div class="ucell"><div class="uc-rot">${e}${a}<span class="dim">a = 4.05 &Aring;</span></div></div>`;
+  return `<div class="ucell"><div class="uc-rot">${e}${a}</div></div>`;
 }
 /** Aluminium atom: nucleus and three tilted elliptical electron shells (2, 8, 3 electrons);
     each electron travels along its shell (SVG motion path), outer shells slower. */
