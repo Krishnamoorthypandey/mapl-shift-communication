@@ -302,9 +302,9 @@ pre{background:var(--panel);border:1px solid var(--line);padding:9px;border-radi
 
 /* ---------- 13. INTRO / WELCOME SCREEN ----------
    Full-screen animated page shown first (once per browser session).
-   Black stage, honeycomb, red glow; an aircraft-structure blueprint draws
-   itself line by line, a scan line sweeps over it and structure callouts
-   appear. One click or Enter fades it out and shows the dashboard. */
+   Black stage, honeycomb, red glow; a twin-turboprop transport aircraft
+   flies in with turning propellers and a helicopter hovers with turning
+   rotors, over moving air streaks. One click or Enter shows the dashboard. */
 body.intro-on{overflow:hidden}
 .intro{position:fixed;inset:0;z-index:100;background:var(--hexd),radial-gradient(1200px 700px at 75% 45%,#2a0b12 0%,#111113 55%,#0b0b0d 100%);
   color:var(--on-dark);display:flex;flex-direction:column;overflow:auto;transition:opacity .6s ease,transform .6s ease}
@@ -333,28 +333,37 @@ body.intro-on{overflow:hidden}
 .in-go:hover::after{transform:translateX(4px) rotate(45deg)}
 .in-hint{margin-top:14px;font-size:13.5px;font-weight:700;color:#8E8E96}
 .in-right{display:flex;justify-content:center}
-.in-plane{width:100%;max-width:560px;height:auto;animation:float 7s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-12px)}}
-.in-plane .ring{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1}
-.in-plane .ring.dash{stroke:rgba(221,5,43,.45);stroke-dasharray:4 10;transform-origin:300px 300px;animation:spin 40s linear infinite}
+.in-art{width:100%;max-width:640px;height:auto;overflow:visible}
+/* background HUD and moving air streaks */
+.in-art .hud circle,.in-art .hud path{fill:none;stroke:rgba(255,255,255,.09);stroke-width:1}
+.in-art .hud .spin{stroke:rgba(221,5,43,.45);stroke-dasharray:4 10;transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.in-plane .ln{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards;animation-delay:var(--d)}
-.in-plane .ln.strong{stroke-width:2.2}
-.in-plane .ln.thin{stroke-width:.9;stroke-opacity:.45}
-.in-plane .ln.red{stroke:var(--red-on-dark);stroke-opacity:1;stroke-width:1.8}
-@keyframes draw{to{stroke-dashoffset:0}}
-.in-plane .call{opacity:0;animation:fade .6s ease forwards;animation-delay:var(--d)}
-.in-plane .call circle{fill:var(--red-on-dark)}
-.in-plane .call path{stroke:var(--red-on-dark);stroke-width:1.2;fill:none}
-.in-plane .call text{fill:#fff;font-family:var(--fn);font-size:14px;font-weight:700;letter-spacing:2px}
-@keyframes fade{to{opacity:1}}
-.in-plane .scan{fill:var(--red-on-dark);opacity:0;filter:drop-shadow(0 0 6px #ff3d5e);animation:scan 3.4s linear infinite;animation-delay:3.2s}
-@keyframes scan{0%{transform:translateY(40px);opacity:0}8%{opacity:.9}92%{opacity:.9}100%{transform:translateY(560px);opacity:0}}
+.in-art .s{stroke:rgba(255,255,255,.35);stroke-width:1.5;stroke-linecap:round;animation:streak linear infinite}
+.in-art .s1{animation-duration:2.2s}.in-art .s2{animation-duration:1.7s;animation-delay:-.6s}.in-art .s3{animation-duration:2.6s;animation-delay:-1.2s}
+.in-art .s4{animation-duration:2s;animation-delay:-.3s}.in-art .s5{animation-duration:1.9s;animation-delay:-1s}
+@keyframes streak{from{transform:translateX(0)}to{transform:translateX(-1000px)}}
+/* aircraft enter, then float */
+.in-art .tp-in{animation:tpIn 1.6s cubic-bezier(.2,.8,.2,1) both .2s}
+@keyframes tpIn{from{transform:translateX(-260px);opacity:0}to{transform:none;opacity:1}}
+.in-art .tp-bob{animation:tpBob 6s ease-in-out infinite 1.8s}
+@keyframes tpBob{50%{transform:translate(6px,-10px) rotate(-.6deg)}}
+.in-art .he-in{animation:heIn 1.8s cubic-bezier(.2,.8,.2,1) both .6s}
+@keyframes heIn{from{transform:translate(80px,-140px);opacity:0}to{transform:none;opacity:1}}
+.in-art .he-bob{animation:heBob 4.2s ease-in-out infinite 2.4s}
+@keyframes heBob{50%{transform:translateY(-12px)}}
+/* propellers and rotors: blades seen edge-on, oscillating = turning */
+.in-art .prop{transform-box:fill-box;transform-origin:center;animation:propSpin .14s linear infinite}
+.in-art .p2{animation-delay:-.07s}
+@keyframes propSpin{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+.in-art .rotor{transform-box:fill-box;transform-origin:center;animation:rotorSpin .22s linear infinite}
+.in-art .r2{animation-delay:-.11s}
+@keyframes rotorSpin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.in-art .trotor{transform-box:fill-box;transform-origin:center;animation:spin .25s linear infinite}
 .in-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 48px;border-top:2px solid var(--red);background:rgba(0,0,0,.35);font-size:13.5px;font-weight:700;color:var(--on-dark2)}
-@media(max-width:900px){.in-wrap{grid-template-columns:1fr;padding:28px 22px 10px;gap:10px}.in-right{order:-1}.in-plane{max-width:330px}
+@media(max-width:900px){.in-wrap{grid-template-columns:1fr;padding:28px 22px 10px;gap:10px}.in-right{order:-1}.in-art{max-width:420px}
   .in-title{font-size:38px}.in-logo{margin-bottom:18px;height:44px}.in-stats b{font-size:34px}.in-foot{padding:10px 22px;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.intro *,.intro{animation:none!important;transition:none!important}.in-left>*{opacity:1;transform:none}
-  .in-plane .ln{stroke-dashoffset:0}.in-plane .call{opacity:1}}
+  .in-art *{animation:none!important}}
 @media print{.intro{display:none!important}}
 
 /* ---------- 11. RESPONSIVE (tablets / small screens) ---------- */
