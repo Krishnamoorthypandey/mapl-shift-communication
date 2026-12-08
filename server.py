@@ -75,7 +75,7 @@ from datetime import datetime, timedelta
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
-APP_VERSION = "1.1"
+APP_VERSION = "2.0"
 
 BASE = os.path.dirname(os.path.abspath(__file__))       # folder that holds this file
 STATIC = os.path.join(BASE, "static")                    # web files served to browsers
@@ -145,19 +145,13 @@ BACKUP_DIR = _bd if os.path.isabs(_bd) else os.path.join(BASE, _bd)
 # =============================================================================
 # 3. CONSTANTS AND DEFAULTS (first-start content; all editable in Admin)
 # =============================================================================
-PRIORITIES = ["High", "Medium", "Low"]
-STATUSES = ["Open", "In Progress", "Closed"]
 DEFAULT_SHIFTS = [
     {"code": "1", "start": "06:00", "end": "14:00"},
     {"code": "2", "start": "14:00", "end": "22:00"},
     {"code": "3", "start": "22:00", "end": "06:00"},   # Shift 3 crosses midnight
 ]
-DEFAULT_CATEGORIES = [
-    "Safety (EHS)", "Quality / Non-Conformance", "FOD Prevention",
-    "Production Plan vs Actual", "Machine / Maintenance", "Tooling / Fixtures / Gauges",
-    "Material / Kitting", "Manpower / Skill", "Customer / Programme Info",
-    "Documentation / FAI", "Handover - Pending Work", "General",
-]
+DEFAULT_GRACE_MINUTES = 30   # first minutes of a shift in which a late handover can still be
+                             # recorded against the shift that has just ended
 DEFAULT_WORKCENTERS = [   # MAPL workcenters (code, name, area) - editable in Admin > Workcenters
     ("WC-01", "Routing Cell", "Fabrication"),
     ("WC-02", "Laser Cutting Cell", "Fabrication"),
@@ -181,8 +175,9 @@ DEFAULT_WORKCENTERS = [   # MAPL workcenters (code, name, area) - editable in Ad
 # 4. DATABASE LAYER
 #    SQLite file in data/. One shared connection guarded by a re-entrant lock:
 #    simple, and more than fast enough for a plant (hundreds of users).
-#    Audit rule: shift communications are never UPDATEd in their text and never
-#    DELETEd - corrections are added as "remarks", wrong entries are "voided".
+#    Audit rule: an entry can be edited or deleted (by the writer until it is
+#    read, or by Admin), but the old text is always kept in comm_changes and a
+#    deleted entry is only hidden (deleted=1), never removed from the file.
 # =============================================================================
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS workcenters(
@@ -198,12 +193,19 @@ CREATE TABLE IF NOT EXISTS comms(
   wc_id INTEGER NOT NULL, wc_code TEXT, wc_name TEXT, category TEXT, priority TEXT,
   text TEXT NOT NULL, action_by TEXT DEFAULT '', target_date TEXT DEFAULT '', status TEXT DEFAULT 'Open',
   emp_id TEXT NOT NULL, emp_name TEXT NOT NULL, created_at TEXT NOT NULL, created_ip TEXT,
-  void INTEGER DEFAULT 0, void_reason TEXT DEFAULT '');
+  void INTEGER DEFAULT 0, void_reason TEXT DEFAULT '',
+  edited_at TEXT DEFAULT '', edited_by TEXT DEFAULT '',
+  deleted INTEGER DEFAULT 0, deleted_at TEXT DEFAULT '', deleted_by TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS ix_comms_slot ON comms(shift_date, shift, wc_id);
 -- One row per reader per point. UNIQUE stops the same person ticking twice.
 CREATE TABLE IF NOT EXISTS acks(
   id INTEGER PRIMARY KEY AUTOINCREMENT, comm_id INTEGER NOT NULL, emp_id TEXT NOT NULL,
   emp_name TEXT NOT NULL, acked_at TEXT NOT NULL, ip TEXT, UNIQUE(comm_id, emp_id));
+-- Change log: one row per edit or delete, with the text before and after.
+CREATE TABLE IF NOT EXISTS comm_changes(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, comm_id INTEGER NOT NULL, action TEXT NOT NULL,
+  old_text TEXT, new_text TEXT, emp_id TEXT, emp_name TEXT, changed_at TEXT, ip TEXT);
+-- remarks: used by version 1.x only (kept so old databases still open)
 CREATE TABLE IF NOT EXISTS remarks(
   id INTEGER PRIMARY KEY AUTOINCREMENT, comm_id INTEGER NOT NULL, emp_id TEXT, emp_name TEXT,
   text TEXT, new_status TEXT, created_at TEXT, ip TEXT);
@@ -277,13 +279,20 @@ def init_db():
     with LOCK:
         DB.executescript(SCHEMA)
         DB.execute("PRAGMA journal_mode=WAL")   # safer writes, readers never block
+        # Databases made by version 1.x: add the edit / delete columns.
+        have = {r[1] for r in DB.execute("PRAGMA table_info(comms)").fetchall()}
+        for col, ddl in (("edited_at", "TEXT DEFAULT ''"), ("edited_by", "TEXT DEFAULT ''"),
+                         ("deleted", "INTEGER DEFAULT 0"), ("deleted_at", "TEXT DEFAULT ''"),
+                         ("deleted_by", "TEXT DEFAULT ''")):
+            if col not in have:
+                DB.execute("ALTER TABLE comms ADD COLUMN %s %s" % (col, ddl))
         DB.commit()
     if get_setting("seeded") is None:
         for i, (c, n, a) in enumerate(DEFAULT_WORKCENTERS):
             x("INSERT OR IGNORE INTO workcenters(code,name,area,active,sort,created_at) VALUES(?,?,?,1,?,?)",
               (c, n, a, i + 1, ts()))
         set_setting("shifts", DEFAULT_SHIFTS)
-        set_setting("categories", DEFAULT_CATEGORIES)
+        set_setting("grace_minutes", DEFAULT_GRACE_MINUTES)
         set_setting("doc_title", "Shift Communication Register - All Shifts & Workcenters")
         if not q("SELECT 1 FROM revisions LIMIT 1"):
             x("INSERT INTO revisions(doc_no,rev_no,rev_date,description,reason,changed_by,approved_by,created_at)"
@@ -346,11 +355,24 @@ def recent_slots(n=3):
     return out
 
 
+def grace_minutes():
+    try:
+        return max(0, min(int(get_setting("grace_minutes", DEFAULT_GRACE_MINUTES)), 120))
+    except (TypeError, ValueError):
+        return DEFAULT_GRACE_MINUTES
+
+
 def clock():
-    """Server time + current shift, sent to browsers so every screen agrees."""
+    """Server time + current shift, sent to browsers so every screen agrees.
+    in_grace is True during the first minutes of a shift: a person from the
+    shift that has just ended may still record the handover for that shift."""
     n = now()
     d, c = slot_of(n)
-    return {"now": ts(n), "shift_date": d.isoformat(), "shift": c}
+    start = slot_start(d, c)
+    pd, pc = slot_of(start - timedelta(minutes=1))
+    in_grace = grace_minutes() > 0 and n - start < timedelta(minutes=grace_minutes())
+    return {"now": ts(n), "shift_date": d.isoformat(), "shift": c,
+            "prev_date": pd.isoformat(), "prev_shift": pc, "in_grace": in_grace}
 
 
 # =============================================================================
@@ -685,53 +707,57 @@ def doc_info():
             "rev_date": r.get("rev_date", ""), "title": get_setting("doc_title", "")}
 
 
+LIVE = "deleted=0 AND void=0"     # entries that are shown (not deleted; void = old v1.x delete)
+
+
 def attach(rows):
-    """Add the list of readers (acks) and updates (remarks) to each record.
-    Two queries for the whole list instead of two per row (fast), in chunks of
-    500 ids to stay under SQLite's parameter limit."""
+    """Add the list of readers (acks) to each record. One query for the whole
+    list instead of one per row, in chunks of 500 ids (SQLite parameter limit)."""
     if not rows:
         return rows
     ids = [r["id"] for r in rows]
-    acks, rems = {}, {}
+    acks = {}
     for i in range(0, len(ids), 500):
         chunk = ids[i:i + 500]
         ph = ",".join("?" * len(chunk))
         for a in q("SELECT comm_id,emp_id,emp_name,acked_at FROM acks WHERE comm_id IN (%s) ORDER BY acked_at, id" % ph, chunk):
             acks.setdefault(a["comm_id"], []).append(a)
-        for m in q("SELECT comm_id,emp_id,emp_name,text,new_status,created_at FROM remarks WHERE comm_id IN (%s) ORDER BY id" % ph, chunk):
-            rems.setdefault(m["comm_id"], []).append(m)
     for r in rows:
         r["acks"] = acks.get(r["id"], [])
-        r["remarks"] = rems.get(r["id"], [])
     return rows
 
 
-def find_comms(p):
-    """Search records. Two modes:
-       recent=N  -> the last N shifts (used by the workcenter screen)
-       date/to   -> a date or date range of max 92 days (Search / History)
-       Optional filters: wc (id), shift (code), q (keyword)."""
-    where, args, out = [], [], {}
-    if p.get("recent"):
-        try:
-            n = max(1, min(int(p.get("recent")), 9))
-        except ValueError:
-            n = 3
-        slots = recent_slots(n)
-        where.append("(" + " OR ".join(["(shift_date=? AND shift=?)"] * len(slots)) + ")")
-        for d, c in slots:
-            args += [d, c]
-        out["slots"] = [{"date": d, "shift": c} for d, c in slots]
-    else:
-        d1 = pdate(p.get("date") or clock()["shift_date"], "from date")
-        d2 = pdate(p.get("to"), "to date") if p.get("to") else d1
-        if d2 < d1:
-            d1, d2 = d2, d1
-        if (d2 - d1).days > 92:
-            raise ApiError(400, "Date range too long - maximum 92 days per search")
-        where.append("shift_date BETWEEN ? AND ?")
-        args += [d1.isoformat(), d2.isoformat()]
-        out["from"], out["to"] = d1.isoformat(), d2.isoformat()
+def slot_items(wc_id, d, c):
+    return attach(q("SELECT * FROM comms WHERE wc_id=? AND shift_date=? AND shift=? AND " + LIVE
+                    + " ORDER BY created_at, id", (wc_id, d, c)))
+
+
+def board(wc_id):
+    """Everything the handover screen of one workcenter needs:
+       previous - entries of the shift before the current one (to be read)
+       current  - entries written in the current shift (handover to the next)
+       earlier  - the last shift before 'previous' that has entries (14 days)"""
+    ck = clock()
+    prev = {"date": ck["prev_date"], "shift": ck["prev_shift"]}
+    cur = {"date": ck["shift_date"], "shift": ck["shift"]}
+    prev_start = slot_start(pdate(prev["date"]), prev["shift"])
+    since = (pdate(prev["date"]) - timedelta(days=14)).isoformat()
+    best = None
+    for r in q("SELECT DISTINCT shift_date, shift FROM comms WHERE wc_id=? AND shift_date>=? AND " + LIVE,
+               (wc_id, since)):
+        st = slot_start(pdate(r["shift_date"]), r["shift"])
+        if st < prev_start and (best is None or st > best[0]):
+            best = (st, r["shift_date"], r["shift"])
+    earlier = None
+    if best:
+        earlier = {"date": best[1], "shift": best[2], "items": slot_items(wc_id, best[1], best[2])}
+    return {"clock": ck, "prev_slot": prev, "cur_slot": cur,
+            "previous": slot_items(wc_id, prev["date"], prev["shift"]),
+            "current": slot_items(wc_id, cur["date"], cur["shift"]), "earlier": earlier}
+
+
+def _filters(p, where, args):
+    """Workcenter / shift / keyword filters shared by search and export."""
     wc = p.get("wc", "all")
     if wc not in ("", "all"):
         try:
@@ -745,12 +771,54 @@ def find_comms(p):
         args.append(sh)
     kw = clean(p.get("q"), 60)
     if kw:
-        where.append("(text LIKE ? OR emp_name LIKE ? OR emp_id LIKE ? OR category LIKE ? OR action_by LIKE ?)")
+        where.append("(text LIKE ? OR emp_name LIKE ? OR emp_id LIKE ? OR wc_name LIKE ? OR wc_code LIKE ?)")
         args += ["%" + kw + "%"] * 5
+
+
+def find_comms(p):
+    """Search records by date / date range (max 366 days on screen) plus filters."""
+    where, args, out = [LIVE], [], {}
+    d1 = pdate(p.get("date") or clock()["shift_date"], "from date")
+    d2 = pdate(p.get("to"), "to date") if p.get("to") else d1
+    if d2 < d1:
+        d1, d2 = d2, d1
+    if (d2 - d1).days > 366:
+        raise ApiError(400, "Date range too long - maximum 1 year per search. Use 'Download all (Excel)' for more.")
+    where.append("shift_date BETWEEN ? AND ?")
+    args += [d1.isoformat(), d2.isoformat()]
+    out["from"], out["to"] = d1.isoformat(), d2.isoformat()
+    _filters(p, where, args)
     rows = q("SELECT * FROM comms WHERE " + " AND ".join(where)
-             + " ORDER BY shift_date, shift, wc_code, created_at, id", args)
+             + " ORDER BY shift_date DESC, created_at DESC, id DESC", args)
     out["items"] = attach(rows)
     return out
+
+
+def export_data(p):
+    """All records for the Excel download. Dates are optional (no limit):
+    without dates every record in the database is included."""
+    where, args = [LIVE], []
+    if p.get("date"):
+        where.append("shift_date>=?")
+        args.append(pdate(p["date"], "from date").isoformat())
+    if p.get("to"):
+        where.append("shift_date<=?")
+        args.append(pdate(p["to"], "to date").isoformat())
+    _filters(p, where, args)
+    rows = attach(q("SELECT * FROM comms WHERE " + " AND ".join(where)
+                    + " ORDER BY shift_date, created_at, id LIMIT 200000", args))
+    # change log for the same workcenter / dates (also covers deleted entries)
+    cw, ca = [], []
+    for k, col, op in (("wc", "c.wc_id", "="), ("date", "c.shift_date", ">="), ("to", "c.shift_date", "<=")):
+        v = p.get(k)
+        if v and v != "all":
+            cw.append("%s%s?" % (col, op))
+            ca.append(int(v) if k == "wc" else pdate(v).isoformat())
+    changes = q("SELECT h.*, c.shift_date, c.shift, c.wc_code, c.wc_name FROM comm_changes h"
+                " JOIN comms c ON c.id=h.comm_id" + (" WHERE " + " AND ".join(cw) if cw else "")
+                + " ORDER BY h.id", ca)
+    return {"doc": doc_info(), "company": CFG["company_name"], "generated": ts(),
+            "shifts": get_shifts(), "items": rows, "changes": changes}
 
 
 def _csv_safe(v):
@@ -760,15 +828,15 @@ def _csv_safe(v):
     return "'" + s if s[:1] in ("=", "+", "-", "@") else s
 
 
-CSV_HEAD = ["Ref No", "Shift Date", "Shift", "Workcenter Code", "Workcenter", "Category", "Priority",
-            "Communication / Instruction", "Action By", "Target Date", "Status", "Entered By - Emp ID",
-            "Entered By - Name", "Entered At", "Read & Understood By (Name / ID / time)", "No. of Readers",
-            "Updates / Remarks", "Void", "Void Reason"]
+CSV_HEAD = ["Ref No", "Shift Date", "Shift", "Workcenter Code", "Workcenter", "Shift Communication",
+            "Written By - Emp ID", "Written By - Name", "Written At", "Edited At",
+            "Read & Understood By (Name / ID / time)", "No. of Readers"]
 
 
 def build_csv(p):
-    """CSV text (with Excel-friendly UTF-8 BOM) for a search, with the QAMS
-    document number and revision printed at the top for audit traceability."""
+    """CSV text (with Excel-friendly UTF-8 BOM) of one day, with the QAMS
+    document number and revision at the top for audit traceability.
+    Used for the automatic daily record files in the backup folder."""
     data = find_comms(p)
     di = doc_info()
     out = io.StringIO()
@@ -778,17 +846,13 @@ def build_csv(p):
                 "Generated: " + ts()])
     w.writerow([])
     w.writerow(CSV_HEAD)
-    for r in data["items"]:
+    for r in sorted(data["items"], key=lambda r: (r["shift_date"], r["shift"], r["wc_code"] or "", r["created_at"])):
         readers = "; ".join("%s (%s) %s" % (a["emp_name"], a["emp_id"], a["acked_at"][:16]) for a in r["acks"])
-        rem = " | ".join("%s %s (%s): %s%s" % (m["created_at"][:16], m["emp_name"], m["emp_id"], m["text"],
-                                               (" [status -> %s]" % m["new_status"]) if m["new_status"] else "")
-                         for m in r["remarks"])
         w.writerow([_csv_safe(v) for v in [
-            r["id"], r["shift_date"], r["shift"], r["wc_code"], r["wc_name"], r["category"], r["priority"],
-            r["text"], r["action_by"], r["target_date"], r["status"], r["emp_id"], r["emp_name"], r["created_at"],
-            readers, len(r["acks"]), rem, "VOID" if r["void"] else "", r["void_reason"]]])
+            r["id"], r["shift_date"], r["shift"], r["wc_code"], r["wc_name"], r["text"], r["emp_id"],
+            r["emp_name"], r["created_at"], r["edited_at"], readers, len(r["acks"])]])
     if not data["items"]:
-        w.writerow(["No shift communication recorded for this selection"])
+        w.writerow(["No shift communication recorded for this date"])
     return "\ufeff" + out.getvalue()
 
 
@@ -876,14 +940,19 @@ def route(method, pattern, admin=False):
 def r_boot(ctx):
     """Everything the dashboard needs when it first loads."""
     return {"company": CFG["company_name"], "app_title": CFG["app_title"], "version": APP_VERSION,
-            "doc": doc_info(), "clock": clock(), "shifts": get_shifts(),
-            "categories": get_setting("categories", DEFAULT_CATEGORIES), "priorities": PRIORITIES,
-            "statuses": STATUSES, "workcenters": wc_list(True), "all_workcenters": wc_list(False)}
+            "doc": doc_info(), "clock": clock(), "shifts": get_shifts(), "grace_minutes": grace_minutes(),
+            "workcenters": wc_list(True), "all_workcenters": wc_list(False)}
 
 
 @route("GET", "/api/clock")
 def r_clock(ctx):
     return clock()
+
+
+@route("GET", "/api/users")
+def r_user_list(ctx):
+    """Active employees (ID + name) for the 'choose your name' list."""
+    return q("SELECT emp_id, name FROM users WHERE active=1 ORDER BY name")
 
 
 @route("GET", "/api/users/([^/]+)")
@@ -897,7 +966,7 @@ def r_user(ctx, emp_id):
 
 @route("POST", "/api/users")
 def r_user_add(ctx):
-    """Self-registration of a new employee (ID not in list yet)."""
+    """Add a new employee (from the handover screen or from Admin)."""
     b = ctx["body"]
     emp_id = norm_id(b.get("emp_id"))
     name = clean(b.get("name"), 60)
@@ -913,53 +982,129 @@ def r_user_add(ctx):
 
 
 # ---- public: shift communications --------------------------------------------
+def get_wc(wc_id, active=True):
+    try:
+        wc = q("SELECT * FROM workcenters WHERE id=?", (int(wc_id),), one=True)
+    except (TypeError, ValueError):
+        wc = None
+    if not wc or (active and not wc["active"]):
+        raise ApiError(400, "Select a valid workcenter")
+    return wc
+
+
+def get_comm(cid):
+    c = q("SELECT * FROM comms WHERE id=?", (int(cid),), one=True)
+    if not c or c["deleted"] or c["void"]:
+        raise ApiError(404, "Entry not found (it may have been deleted)")
+    return c
+
+
+def comm_text(v):
+    text = CTRL_RX.sub("", str(v or "")).strip()
+    if len(text) < 3:
+        raise ApiError(400, "Write the shift communication")
+    if len(text) > 2000:
+        raise ApiError(400, "Text too long (max 2000 characters)")
+    return text
+
+
+def who_may_change(ctx, c):
+    """Edit / delete rule: the writer, until someone has read the entry;
+    Admin (logged in on this PC) at any time. Returns (emp_id, name)."""
+    if check_session(ctx["token"], ctx["ip"]):
+        return "ADMIN", "Admin"
+    u = need_user(ctx["body"].get("emp_id"))
+    if u["emp_id"] != c["emp_id"]:
+        raise ApiError(403, "Only the person who wrote this entry (or Admin) can change it")
+    if q("SELECT 1 FROM acks WHERE comm_id=? LIMIT 1", (c["id"],)):
+        raise ApiError(403, "This entry is already read & understood by the next shift, so it cannot be "
+                            "changed. Write a new entry, or ask Admin.")
+    return u["emp_id"], u["name"]
+
+
+@route("GET", "/api/board")
+def r_board(ctx):
+    """Handover screen data for one workcenter."""
+    return board(get_wc(ctx["params"].get("wc"), active=False)["id"])
+
+
 @route("GET", "/api/comms")
 def r_comms(ctx):
     return find_comms(ctx["params"])
 
 
+@route("GET", "/api/export")
+def r_export(ctx):
+    """All matching records + change log; the browser turns it into an .xlsx file."""
+    return export_data(ctx["params"])
+
+
 @route("POST", "/api/comms")
 def r_comm_add(ctx):
-    """Save a new communication. Date/time/shift come from the server clock;
-    workcenter and employee names are snapshotted into the record."""
+    """Save a new shift communication. Date / time / shift come from the server
+    clock. 'for_previous' (allowed only in the first grace minutes of a shift)
+    records a late handover against the shift that has just ended."""
     b = ctx["body"]
     u = need_user(b.get("emp_id"))
-    try:
-        wc = q("SELECT * FROM workcenters WHERE id=?", (int(b.get("wc_id")),), one=True)
-    except (TypeError, ValueError):
-        wc = None
-    if not wc or not wc["active"]:
-        raise ApiError(400, "Select a valid (active) workcenter")
-    text = CTRL_RX.sub("", str(b.get("text") or "")).strip()
-    if len(text) < 3:
-        raise ApiError(400, "Write the communication text")
-    if len(text) > 2000:
-        raise ApiError(400, "Text too long (max 2000 characters)")
-    cat = clean(b.get("category"), 60) or "General"
-    pri = b.get("priority") if b.get("priority") in PRIORITIES else "Medium"
-    tgt = pdate(b.get("target_date"), "target date").isoformat() if b.get("target_date") else ""
+    wc = get_wc(b.get("wc_id"))
+    text = comm_text(b.get("text"))
     n = now()
-    d, c = slot_of(n)
+    ck = clock()
+    if b.get("for_previous") and ck["in_grace"]:
+        d, c = ck["prev_date"], ck["prev_shift"]
+    else:
+        d, c = ck["shift_date"], ck["shift"]
     with LOCK:
         cid = x("INSERT INTO comms(shift_date,shift,wc_id,wc_code,wc_name,category,priority,text,action_by,"
-                "target_date,status,emp_id,emp_name,created_at,created_ip) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (d.isoformat(), c, wc["id"], wc["code"], wc["name"], cat, pri, text,
-                 clean(b.get("action_by"), 100), tgt, "Open", u["emp_id"], u["name"], ts(n), ctx["ip"]))
-        DIRTY_DATES.add(d.isoformat())
-    audit("COMM_ADD", "#%s %s %s shift %s [%s] %s" % (cid, wc["code"], d.isoformat(), c, pri, cat),
-          u["emp_id"], ctx["ip"])
+                "target_date,status,emp_id,emp_name,created_at,created_ip) VALUES(?,?,?,?,?,'','',?,'','','',?,?,?,?)",
+                (d, c, wc["id"], wc["code"], wc["name"], text, u["emp_id"], u["name"], ts(n), ctx["ip"]))
+        DIRTY_DATES.add(d)
+    audit("COMM_ADD", "#%s %s %s shift %s" % (cid, wc["code"], d, c), u["emp_id"], ctx["ip"])
     return attach([q("SELECT * FROM comms WHERE id=?", (cid,), one=True)])[0]
+
+
+@route("POST", r"/api/comms/(\d+)/edit")
+def r_comm_edit(ctx, cid):
+    """Change the text of an entry. The old text goes to the change log."""
+    c = get_comm(cid)
+    by, name = who_may_change(ctx, c)
+    text = comm_text(ctx["body"].get("text"))
+    if text == c["text"]:
+        return {"ok": True, "changed": False}
+    t = ts()
+    with LOCK:
+        x("UPDATE comms SET text=?, edited_at=?, edited_by=? WHERE id=?", (text, t, name, c["id"]))
+        x("INSERT INTO comm_changes(comm_id,action,old_text,new_text,emp_id,emp_name,changed_at,ip)"
+          " VALUES(?,?,?,?,?,?,?,?)", (c["id"], "EDIT", c["text"], text, by, name, t, ctx["ip"]))
+        DIRTY_DATES.add(c["shift_date"])
+    audit("COMM_EDIT", "#%s %s - old text kept in change log" % (c["id"], c["wc_code"]), by, ctx["ip"])
+    return {"ok": True, "changed": True}
+
+
+@route("DELETE", r"/api/comms/(\d+)")
+def r_comm_delete(ctx, cid):
+    """Delete an entry: it disappears from every screen; the text is kept in the change log."""
+    c = get_comm(cid)
+    by, name = who_may_change(ctx, c)
+    t = ts()
+    with LOCK:
+        x("UPDATE comms SET deleted=1, deleted_at=?, deleted_by=? WHERE id=?", (t, name, c["id"]))
+        x("INSERT INTO comm_changes(comm_id,action,old_text,new_text,emp_id,emp_name,changed_at,ip)"
+          " VALUES(?,?,?,?,?,?,?,?)", (c["id"], "DELETE", c["text"], "", by, name, t, ctx["ip"]))
+        DIRTY_DATES.add(c["shift_date"])
+    audit("COMM_DELETE", "#%s %s %s shift %s" % (c["id"], c["wc_code"], c["shift_date"], c["shift"]), by, ctx["ip"])
+    return {"ok": True}
 
 
 @route("POST", "/api/ack")
 def r_ack(ctx):
-    """'Read & understood' tick for one or more points. The UNIQUE index makes
-    a second tick by the same person harmless (counted as 'already')."""
+    """'Read & understood' tick for one or more entries. The UNIQUE index makes
+    a second tick by the same person harmless; nobody ticks their own entry."""
     b = ctx["body"]
     u = need_user(b.get("emp_id"))
     ids = b.get("ids") or []
     if not isinstance(ids, list) or not ids or len(ids) > 500:
-        raise ApiError(400, "Nothing selected to acknowledge")
+        raise ApiError(400, "Select the entries you have read")
     added, already, done = 0, 0, []
     t = ts()
     with LOCK:
@@ -968,8 +1113,8 @@ def r_ack(ctx):
                 i = int(i)
             except (TypeError, ValueError):
                 continue
-            c = q("SELECT id, shift_date, void FROM comms WHERE id=?", (i,), one=True)
-            if not c or c["void"]:
+            c = q("SELECT id, shift_date, emp_id FROM comms WHERE id=? AND " + LIVE, (i,), one=True)
+            if not c or c["emp_id"] == u["emp_id"]:
                 continue
             try:
                 DB.execute("INSERT INTO acks(comm_id,emp_id,emp_name,acked_at,ip) VALUES(?,?,?,?,?)",
@@ -985,70 +1130,27 @@ def r_ack(ctx):
     return {"added": added, "already": already, "name": u["name"]}
 
 
-@route("POST", r"/api/comms/(\d+)/remark")
-def r_remark(ctx, cid):
-    """Append an update / correction / closure. The original text never changes."""
-    b = ctx["body"]
-    u = need_user(b.get("emp_id"))
-    cid = int(cid)
-    c = q("SELECT * FROM comms WHERE id=?", (cid,), one=True)
-    if not c:
-        raise ApiError(404, "Entry not found")
-    if c["void"]:
-        raise ApiError(400, "This entry is void")
-    text = clean(b.get("text"), 1000)
-    st = b.get("status") or ""
-    if st and st not in STATUSES:
-        raise ApiError(400, "Invalid status")
-    if st == c["status"]:
-        st = ""
-    if not text and not st:
-        raise ApiError(400, "Write the update or change the status")
-    with LOCK:
-        x("INSERT INTO remarks(comm_id,emp_id,emp_name,text,new_status,created_at,ip) VALUES(?,?,?,?,?,?,?)",
-          (cid, u["emp_id"], u["name"], text, st, ts(), ctx["ip"]))
-        if st:
-            x("UPDATE comms SET status=? WHERE id=?", (st, cid))   # status is the only field ever updated
-        DIRTY_DATES.add(c["shift_date"])
-    audit("COMM_UPDATE", "#%s %s%s" % (cid, ("status -> %s; " % st) if st else "", text[:120]),
-          u["emp_id"], ctx["ip"])
-    return {"ok": True}
-
-
 @route("GET", "/api/status")
 def r_status(ctx):
-    """Daily compliance matrix: per workcenter and shift -> points, open,
-    high-priority, read ticks and number of distinct readers."""
+    """Shift status matrix for one date: per workcenter and shift -> number of
+    entries and number of people who have read them."""
     d = pdate(ctx["params"].get("date") or clock()["shift_date"]).isoformat()
-    pts = q("SELECT wc_id, shift, COUNT(*) points,"
-            " SUM(CASE WHEN status!='Closed' THEN 1 ELSE 0 END) open_pts,"
-            " SUM(CASE WHEN priority='High' AND status!='Closed' THEN 1 ELSE 0 END) high"
-            " FROM comms WHERE shift_date=? AND void=0 GROUP BY wc_id, shift", (d,))
-    acks = q("SELECT c.wc_id, c.shift, COUNT(a.id) acks, COUNT(DISTINCT a.emp_id) readers"
-             " FROM acks a JOIN comms c ON c.id=a.comm_id WHERE c.shift_date=? AND c.void=0"
+    pts = q("SELECT wc_id, shift, COUNT(*) n FROM comms WHERE shift_date=? AND " + LIVE
+            + " GROUP BY wc_id, shift", (d,))
+    acks = q("SELECT c.wc_id, c.shift, COUNT(DISTINCT a.emp_id) readers, GROUP_CONCAT(DISTINCT a.emp_name) names"
+             " FROM acks a JOIN comms c ON c.id=a.comm_id WHERE c.shift_date=? AND c.deleted=0 AND c.void=0"
              " GROUP BY c.wc_id, c.shift", (d,))
     m = {}
     for r in pts:
-        m.setdefault(r["wc_id"], {}).setdefault(r["shift"], {}).update(
-            points=r["points"], open=r["open_pts"], high=r["high"])
+        m.setdefault(r["wc_id"], {}).setdefault(r["shift"], {}).update(entries=r["n"])
     for r in acks:
-        m.setdefault(r["wc_id"], {}).setdefault(r["shift"], {}).update(acks=r["acks"], readers=r["readers"])
+        m.setdefault(r["wc_id"], {}).setdefault(r["shift"], {}).update(readers=r["readers"], names=r["names"] or "")
     wcs = []
     for w in wc_list(False):
         if w["active"] or w["id"] in m:          # removed workcenters still show if they had data
             w["shifts"] = m.get(w["id"], {})
             wcs.append(w)
-    return {"date": d, "shifts": get_shifts(), "workcenters": wcs}
-
-
-@route("GET", r"/api/export\.csv")
-def r_export(ctx):
-    p = ctx["params"]
-    body = build_csv(p).encode("utf-8")
-    tag = re.sub(r"[^0-9A-Za-z_-]", "", (p.get("date") or "") + (("_to_" + p["to"]) if p.get("to") else ""))
-    name = "MAPL_Shift_Communication_%s.csv" % (tag or "export")
-    return ("__raw__", body, "text/csv; charset=utf-8",
-            {"Content-Disposition": 'attachment; filename="%s"' % name})
+    return {"date": d, "clock": clock(), "shifts": get_shifts(), "workcenters": wcs}
 
 
 @route("GET", "/api/revisions")
@@ -1080,26 +1182,6 @@ def r_login(ctx):
 def r_logout(ctx):
     end_session(ctx["token"])
     audit("ADMIN_LOGOUT", "Admin session ended", "ADMIN", ctx["ip"])
-    return {"ok": True}
-
-
-# ---- admin: records ------------------------------------------------------------
-@route("POST", r"/api/admin/comms/(\d+)/void", admin=True)
-def r_void(ctx, cid):
-    """Void a wrong entry: it stays visible (struck through) with the reason."""
-    cid = int(cid)
-    reason = clean(ctx["body"].get("reason"), 200)
-    if len(reason) < 5:
-        raise ApiError(400, "Give the reason for voiding (min 5 characters)")
-    c = q("SELECT * FROM comms WHERE id=?", (cid,), one=True)
-    if not c:
-        raise ApiError(404, "Entry not found")
-    if c["void"]:
-        raise ApiError(400, "Already void")
-    x("UPDATE comms SET void=1, void_reason=? WHERE id=?", ("%s (voided %s)" % (reason, ts()), cid))
-    with LOCK:
-        DIRTY_DATES.add(c["shift_date"])
-    audit("COMM_VOID", "#%s - %s" % (cid, reason), "ADMIN", ctx["ip"])
     return {"ok": True}
 
 
@@ -1196,10 +1278,25 @@ def r_user_upd(ctx, emp_id):
     return {"ok": True}
 
 
+@route("DELETE", r"/api/admin/users/([^/]+)", admin=True)
+def r_user_del(ctx, emp_id):
+    """Permanent delete only for an employee with no entries and no read ticks
+    (e.g. added by mistake). Anyone else is deactivated instead."""
+    emp_id = norm_id(emp_id)
+    u = get_user(emp_id)
+    if not u:
+        raise ApiError(404, "Employee not found")
+    if q("SELECT 1 FROM comms WHERE emp_id=? LIMIT 1", (emp_id,)) or q("SELECT 1 FROM acks WHERE emp_id=? LIMIT 1", (emp_id,)):
+        raise ApiError(409, "This employee has entries or read ticks on record - use 'Deactivate' instead.")
+    x("DELETE FROM users WHERE emp_id=?", (emp_id,))
+    audit("USER_DELETE", "%s - %s" % (emp_id, u["name"]), "ADMIN", ctx["ip"])
+    return {"ok": True}
+
+
 # ---- admin: settings, QAMS document control -------------------------------------
 @route("POST", "/api/admin/settings", admin=True)
 def r_settings(ctx):
-    """Update shift timings, categories and/or the document title."""
+    """Update shift timings, the late-handover window and/or the document title."""
     b = ctx["body"]
     if "shifts" in b:
         sh = b["shifts"]
@@ -1216,16 +1313,15 @@ def r_settings(ctx):
         set_setting("shifts", clean_sh)
         audit("SETTINGS_SHIFTS", "; ".join("%s %s-%s" % (s["code"], s["start"], s["end"]) for s in clean_sh),
               "ADMIN", ctx["ip"])
-    if "categories" in b:
-        cats = []
-        for c in (b["categories"] or [])[:50]:
-            c = clean(c, 60)
-            if c and c not in cats:
-                cats.append(c)
-        if not cats:
-            raise ApiError(400, "At least one category is required")
-        set_setting("categories", cats)
-        audit("SETTINGS_CATEGORIES", "; ".join(cats)[:400], "ADMIN", ctx["ip"])
+    if "grace_minutes" in b:
+        try:
+            g = int(b["grace_minutes"])
+        except (TypeError, ValueError):
+            raise ApiError(400, "Late handover time must be a number of minutes")
+        if not 0 <= g <= 120:
+            raise ApiError(400, "Late handover time must be 0 to 120 minutes")
+        set_setting("grace_minutes", g)
+        audit("SETTINGS_GRACE", "Late handover window %s min" % g, "ADMIN", ctx["ip"])
     if "doc_title" in b:
         t = clean(b["doc_title"], 120)
         if len(t) < 3:
