@@ -27,7 +27,7 @@ This guide shows how to upload the project to GitHub so that it can be reviewed,
 1. Install **GitHub Desktop** from <https://desktop.github.com> (ask IT if installs are blocked).
 2. **File → Add local repository…** and choose the unzipped `mapl-shift-communication` folder.
    When it says *"This directory does not appear to be a Git repository"*, click **create a repository**, then **Create repository**.
-3. In the bottom-left **Summary** box type `MAPL Shift Communication v1.1` and click **Commit to main**.
+3. In the bottom-left **Summary** box type `MAPL Shift Communication v2.0` and click **Commit to main**.
 4. Click **Publish repository**, keep **"Keep this code private"** ticked, choose the owner, and click **Publish**.
 
 ### Option B – Git command line
@@ -40,7 +40,7 @@ git config user.name  "Your Name"
 git config user.email "your.name@mahindra.com"
 git add .
 git status
-git commit -m "MAPL Digital Shift Communication v1.1"
+git commit -m "MAPL Digital Shift Communication v2.0"
 git branch -M main
 git remote add origin https://github.com/<owner>/mapl-shift-communication.git
 git push -u origin main
@@ -53,7 +53,7 @@ When asked to sign in, use the browser login window, or a **Personal Access Toke
 ### Option C – Upload in the browser (no software)
 1. On the new empty repository page, click **"uploading an existing file"**.
 2. Open the unzipped folder, select **everything inside it** (including the `static` and `docs` folders), and drag it into the browser window.
-3. Type the commit message `MAPL Shift Communication v1.1` and click **Commit changes**.
+3. Type the commit message `MAPL Shift Communication v2.0` and click **Commit changes**.
 
 > The browser upload hides files starting with a dot on some PCs. If `.gitignore` and `.gitattributes` are missing afterwards, use **Add file → Create new file**, name it `.gitignore`, and paste the content from the zip.
 
@@ -67,8 +67,8 @@ Make sure there is **no** `data` folder, **no** `config.json` and **no** `.db` f
 ## Step 4 – Mark the version for the proposal
 
 1. Click **Releases → Create a new release**.
-2. Under **Choose a tag**, type `v1.1` and click **Create new tag**.
-3. Title: `v1.1 – Digital Shift Communication (proposal)`. In the description, paste the v1.1 section from `CHANGELOG.md`.
+2. Under **Choose a tag**, type `v2.0` and click **Create new tag**.
+3. Title: `v2.0 – Digital Shift Communication (proposal)`. In the description, paste the v2.0 section from `CHANGELOG.md`.
 4. Click **Publish release**. GitHub creates a downloadable zip of exactly this version.
 
 ## Step 5 – Share with your head / reviewers

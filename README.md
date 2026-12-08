@@ -1,36 +1,37 @@
 # MAPL – Digital Shift Communication System
 
-**MAPL, Bengaluru** · internal shop-floor application · v1.1
+**MAPL, Bengaluru** · internal shop-floor application · v2.0
 
-This app replaces the paper shift-communication register. It covers all three shifts and every workcenter. It runs as a web page on the **plant network only**: there is no internet, no cloud, and nothing to install on shop-floor PCs.
+This app replaces the paper shift-communication register for all three shifts and every workcenter. It runs as a web page on the **plant network only**: no internet, no cloud, nothing to install on shop-floor PCs.
 
 **Live demo (starts empty, runs in your browser):** https://krishnamoorthypandey.github.io/mapl-shift-communication/  
-Admin PIN in the demo: `demo`. The demo opens with the 16 workcenters and no entries; whatever you type is saved only in your own browser. Use **Clear demo** in the top strip to wipe it and start empty again.
+Admin PIN in the demo: `demo`. Entries are saved only in your own browser; **Clear demo** in the top bar wipes them.
 
-![Welcome screen](docs/screenshots/welcome.png)
-
-![Home screen](docs/screenshots/home.png)
+![Shift handover screen](docs/screenshots/handover.png)
 
 ---
 
-## What it does
+## How it works
 
-| Need | How the system handles it |
+| Step | What happens |
 |---|---|
-| Vertical sliding home page | Five full-screen sections slide up and down (mouse wheel, swipe, arrow keys or the markers on the right): Welcome, Open a workcenter, Today at a glance, Search past records, How it works. |
-| Animated craft in every section | Each section has its own line-drawn craft (airliner, helicopter, fighter, twin-turboprop transport, UAV) that draws itself, explodes into its named parts and reassembles, over a radar, rotor disk, dimension lines or flight path, on an isogrid lattice background. Work pages show the same crafts faintly in the corner. |
-| One board for all shifts and workcenters | The "Open a workcenter" section has one search-and-select box: type a name or code (or tap to see the list) and open the workcenter. Each entry shows whether it is updated this shift. |
-| Who is writing | The person types their **Employee ID** and the **name fills in automatically**. A new person adds themselves once, on the same screen. |
-| No back-dating | **Date, time and shift are automatic**, taken from the server clock. A night shift is recorded under the date on which it started. |
-| Proof that it was read | Every point has an **"I have read & understood" tick box**. Each reader ticks with their ID, and their name and time are stored. |
-| Find any past day | **Search / History** filters by date or date range, workcenter, shift or keyword. Results can be printed, saved as PDF or downloaded as an Excel file (CSV). |
-| Management view | **Daily Status** shows a workcenter × shift matrix: updated, not updated, and number of readers. |
-| QAMS control | The **Doc No, Rev No and Rev Date** are always shown in the footer and on every printout. The **Revise** button issues the next revision, and the full revision history is kept. |
-| Audit evidence | Entries can **never be edited or deleted**: corrections are added as updates, and a wrong entry is voided with a reason. Every action goes into the **Audit Trail**. A backup and a **readable CSV for each day** are written to a folder automatically. |
-| Workcenters | The 16 MAPL workcenters (Routing Cell … RM Stores) are pre-loaded. Admin can **add, rename, remove (hide) or restore** workcenters. Their old records are always kept. |
-| Security | Network allow-list, rate limiting, hashed admin PIN, brute-force lock-out, session tokens, CSRF protection, browser security headers and a **file tamper check**. See [SECURITY.md](SECURITY.md). |
+| **End of shift** | Select the **workcenter** (value-help popup with search), enter the **Employee ID** or choose the name, click **+ Write Communication** and type the communication. Only the text is needed: no category, priority or type. |
+| **Start of next shift** | The incoming person selects the same workcenter. The **previous shift communication is shown first**, each entry with a **Read & understood** tick box. Tick (or *Select all*) and **Confirm**: name and time are stored. Same for every shift. |
+| **Automatic date, time, shift** | Taken from the server clock, so nobody can back-date. Shift 3 (22:00–06:00) is recorded under the date it started. In the first 30 minutes of a shift the writer chooses whether the entry is from the shift that just ended or the current one (late handover). |
+| **Edit / delete** | The writer can edit or delete their own entry until the next shift has read it. Admin can edit or delete any entry. The old text is always kept in the change log. |
+| **Records + Excel** | Search by date range, workcenter, shift or word. **Download Excel** (search result) or **Download all records (Excel)**: a real `.xlsx` with the sheets *Shift Communication* and *Change Log*. Print / save as PDF. |
+| **Shift status** | Workcenter × shift view for any date: written and read / written, not read / not written. |
+| **Admin** | Add, edit, remove, restore or delete **workcenters** and **employees**; shift timings and late-handover time; QAMS document control with revision history; audit trail; backup; security. |
+| **QAMS control** | Doc No, Rev No and Rev Date on every screen and printout. |
+| **Security** | Network allow-list, rate limiting, hashed admin PIN, lock-out, session tokens, CSRF protection, security headers and a file tamper check. See [SECURITY.md](SECURITY.md). |
 
-![Workcenter screen](docs/screenshots/workcenter.png)
+**Screen style:** plain industrial look (grey background, white panels, one calm blue for actions; colour used only for status). Popups follow the SAP Fiori (SAP BTP app) pattern: title bar, content, footer toolbar with the main button and Cancel; value-help lists with search; message box for confirmations; message toast at the bottom. The only animation is the short opening screen with the Mahindra Aerospace logo (once per browser session, tap to skip).
+
+![Opening screen](docs/screenshots/opening.png)
+
+![New shift communication popup](docs/screenshots/write-popup.png)
+
+![Records with Excel download](docs/screenshots/records.png)
 
 ---
 
@@ -62,12 +63,15 @@ mapl-shift-communication/
 ├── start_server.sh        Linux launcher
 ├── config.example.json    Settings template (copied to config.json on first start)
 ├── integrity.json         Sealed SHA-256 fingerprints of the program files
+├── index.html             Start page of the online demo (GitHub Pages)
 ├── static/
-│   ├── index.html         Page skeleton (no inline scripts)
-│   ├── css/app.css        Corporate theme (Calibri; red, black, grey and white only; honeycomb)
-│   ├── js/app.js          All screens and logic of the dashboard
+│   ├── index.html         Page skeleton + opening screen (no inline scripts)
+│   ├── css/app.css        Screen style (Calibri; grey / white / blue; Fiori-style popups)
+│   ├── js/app.js          All screens and logic
+│   ├── js/xlsx.js         Small Excel (.xlsx) writer, no external library
+│   ├── js/demo.js         Online demo mode (only on github.io / file:// / ?demo)
 │   ├── guide.html         Installation and user guide (opens from Help)
-│   └── logo.png           Company logo shown in the header
+│   └── logo.png           Company logo
 ├── docs/
 │   ├── GITHUB_SETUP.md    How to put this project on GitHub
 │   └── screenshots/       Images used in this README
@@ -77,6 +81,8 @@ mapl-shift-communication/
 ```
 
 These are created at runtime and are **never committed**: `data/` holds the live database and security log, `audit_records/` holds the backups and daily CSV files, and `config.json` holds the site settings.
+
+**Upgrading from v1.1:** copy the new files over the old ones and keep `data/` and `config.json`. On start the database gets the new edit / delete columns automatically; all old records stay. Then run `python server.py --seal`.
 
 ---
 
@@ -108,7 +114,7 @@ Any change to the program files is a **QAMS-controlled change**:
 2. Make and test the change.
 3. Run `python server.py --seal`.
 4. Commit and push to GitHub.
-5. In the app, go to **Admin → QAMS Doc Control → Create New Revision**.
+5. In the app, go to **Admin → Document Control → Issue new revision**.
 
 Details are in [CHANGELOG.md](CHANGELOG.md).
 

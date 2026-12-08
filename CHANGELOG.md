@@ -2,6 +2,26 @@
 
 All notable changes to this project. A change to the program files needs a DCR, a re-seal (`python server.py --seal`) and a QAMS revision in the app.
 
+## [2.0] – 2026-12-08
+### Changed
+- **Shift handover is now the main screen.** Select workcenter and employee, then: previous shift communication first (left) with *Read & understood* tick boxes, *Select all* and *Confirm*; entries written this shift (right) with **+ Write Communication**. If the previous shift wrote nothing, the last earlier communication is shown.
+- **Only the communication text is entered.** Category, priority, status, action-by and target date are removed from the entry.
+- **Plain industrial look:** grey background, white panels, one calm blue for actions, colour only for status. Vertical sliding home page, aircraft drawings, radar and lattice backgrounds removed; the opening logo screen (jet under the Mahindra Aerospace logo) is kept.
+- **SAP Fiori (SAP BTP) style popups:** dialogs with footer toolbar, value-help lists with search for workcenter and employee, *New Employee* and *New Shift Communication* popups, message boxes for confirm / delete, message toast.
+- Standard industrial wording throughout (Shift Handover, Records, Shift Status, Employees, Document Control). Count lines such as "0 of 16 workcenters updated" removed.
+- Menu: Shift Handover · Records · Shift Status · Admin · Help.
+
+### Added
+- **Edit and delete** of entries: by the writer until the entry is read, by Admin at any time. Old text kept in the new `comm_changes` table (change log); deleted entries are hidden, never erased.
+- **Excel download** (`.xlsx`): search result or **all records**, with sheets *Shift Communication* and *Change Log* and the QAMS header.
+- **Late handover:** in the first minutes of a shift (Admin → Shift Timings, default 30) the writer chooses the shift that just ended or the current shift.
+- Employees: choose name from a list, admin **Delete** for employees without records.
+- Employee ID on a shared PC is cleared after 15 minutes without use.
+- Database upgrade from v1.1 runs automatically on start.
+
+### Removed
+- Remarks / status updates and *Void* (replaced by edit / delete with change log). Old v1.1 voided entries are treated as deleted.
+
 ## [1.1] – 2026-12-03
 ### Added
 - **Vertical sliding home page:** five full-screen sections (Welcome, Open a workcenter, Today at a glance, Search past records, How it works) that slide with the mouse wheel, a swipe, arrow / Page keys or the side markers; each section animates in when shown. Built on CSS scroll-snap, no extra library.

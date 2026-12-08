@@ -1,15 +1,16 @@
 {
-  "app_version": "1.1",
-  "sealed_at": "2026-12-03 13:16:30",
+  "app_version": "2.0",
+  "sealed_at": "2026-12-08 06:32:13",
   "files": {
     "START_SERVER.bat": "b18ac361b350e869809532ba16e1b209e83167a6bedb40da03421114ea3b0d91",
-    "server.py": "fc1c8aa547361ae79a65d428cf3858438e7d0a86f11babddbecf018549e0c86e",
+    "server.py": "21f984a3f5c462ca7c0983cb6133f4a611ed4b34e14c9bb3ca0a64e3afc49ded",
     "start_server.sh": "b0a54ac5c6d19dabf2c1cdc2ffe7c1bfcecc3b841c564af505e1aed6bcdbb288",
-    "static/css/app.css": "3f6b78840f37abb4ccc0ae9eacd3a42f1c2353f27dbc33bfb59862d2cabe120e",
-    "static/guide.html": "5d27f7fff11f96960f1b7a496f08bb35a5c7aacc771dae816893957d2ac27cc9",
-    "static/index.html": "09eb7c7c776c2a776eaec148a863633e7c0b47d7d1a21ce697b0255d65259fff",
-    "static/js/app.js": "49ee044be8261cd8d600401f2be2fe8ed003ada5f6ea6d11f6e8ba038a146195",
-    "static/js/demo.js": "7a0c35a264400c7c7991288bc9e75991610213126d46daa2fcacda114f39918d",
+    "static/css/app.css": "beefdf0175d073901377141e1bedf715dd6a565e38c4ba66f6c0d75e14def4a2",
+    "static/guide.html": "bc82d2a43f572db050cd8b9b6bcc695a0ba551bc54ebb122e048a490dc29122f",
+    "static/index.html": "aee0b6b37075b203169819e4bd66e5131e3157aa4fb0faf0625112383b8d75d5",
+    "static/js/app.js": "7608b8cde25eff0301718a32ddb0536f4ae4968db40cc2aa78e57a6183bb34ae",
+    "static/js/demo.js": "f6ff9785b58038d37b96273a422de5fcfe34fb81111177ebc507889124fd5c63",
+    "static/js/xlsx.js": "1f818b22a4ef5032b0bb1fca56ecbc089165933c6172fa709874bd5f60d89b85",
     "static/logo.png": "e783fa06c715a11035196fda88798915043339edf72040ece3423a6557b1597b"
   }
 }
